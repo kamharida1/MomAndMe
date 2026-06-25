@@ -1,0 +1,164 @@
+import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import type { Session, User } from '@supabase/supabase-js';
+import type { Profile, Child } from '@/core/types/database';
+import { mmkvStorage } from '@/core/lib/storage';
+
+const zustandMmkvStorage = {
+  getItem: (name: string) => mmkvStorage.getString(name) ?? null,
+  setItem: (name: string, value: string) => mmkvStorage.set(name, value),
+  removeItem: (name: string) => mmkvStorage.delete(name),
+};
+
+interface AuthState {
+  session: Session | null;
+  user: User | null;
+  profile: Profile | null;
+  isLoading: boolean;
+  isAuthenticated: boolean;
+  setSession: (session: Session | null) => void;
+  setProfile: (profile: Profile | null) => void;
+  setLoading: (loading: boolean) => void;
+  reset: () => void;
+}
+
+export const useAuthStore = create<AuthState>()(
+  persist(
+    (set) => ({
+      session: null,
+      user: null,
+      profile: null,
+      isLoading: true,
+      isAuthenticated: false,
+      setSession: (session) =>
+        set({
+          session,
+          user: session?.user ?? null,
+          isAuthenticated: !!session,
+        }),
+      setProfile: (profile) => set({ profile }),
+      setLoading: (isLoading) => set({ isLoading }),
+      reset: () =>
+        set({
+          session: null,
+          user: null,
+          profile: null,
+          isAuthenticated: false,
+          isLoading: false,
+        }),
+    }),
+    {
+      name: 'mama-me-auth',
+      storage: createJSONStorage(() => zustandMmkvStorage),
+      partialize: (state) => ({
+        profile: state.profile,
+      }),
+    }
+  )
+);
+
+interface AppState {
+  activeChildId: string | null;
+  children: Child[];
+  theme: 'light' | 'dark' | 'system';
+  hasCompletedOnboarding: boolean;
+  setActiveChildId: (id: string | null) => void;
+  setChildren: (children: Child[]) => void;
+  setTheme: (theme: 'light' | 'dark' | 'system') => void;
+  setOnboardingComplete: (complete: boolean) => void;
+}
+
+export const useAppStore = create<AppState>()(
+  persist(
+    (set) => ({
+      activeChildId: null,
+      children: [],
+      theme: 'system',
+      hasCompletedOnboarding: false,
+      setActiveChildId: (activeChildId) => set({ activeChildId }),
+      setChildren: (children) => set({ children }),
+      setTheme: (theme) => set({ theme }),
+      setOnboardingComplete: (hasCompletedOnboarding) => set({ hasCompletedOnboarding }),
+    }),
+    {
+      name: 'mama-me-app',
+      storage: createJSONStorage(() => zustandMmkvStorage),
+    }
+  )
+);
+
+interface SubscriptionState {
+  isPremium: boolean;
+  tier: 'free' | 'premium' | 'family';
+  expirationDate: string | null;
+  isLoading: boolean;
+  setSubscription: (data: {
+    isPremium: boolean;
+    tier: 'free' | 'premium' | 'family';
+    expirationDate: string | null;
+  }) => void;
+  setLoading: (loading: boolean) => void;
+  reset: () => void;
+}
+
+export const useSubscriptionStore = create<SubscriptionState>()((set) => ({
+  isPremium: false,
+  tier: 'free',
+  expirationDate: null,
+  isLoading: true,
+  setSubscription: ({ isPremium, tier, expirationDate }) =>
+    set({ isPremium, tier, expirationDate, isLoading: false }),
+  setLoading: (isLoading) => set({ isLoading }),
+  reset: () =>
+    set({
+      isPremium: false,
+      tier: 'free',
+      expirationDate: null,
+      isLoading: false,
+    }),
+}));
+
+interface OfflineQueueItem {
+  id: string;
+  type: string;
+  payload: Record<string, unknown>;
+  createdAt: string;
+  retries: number;
+}
+
+interface OfflineState {
+  queue: OfflineQueueItem[];
+  lastSyncAt: string | null;
+  enqueue: (item: Omit<OfflineQueueItem, 'id' | 'createdAt' | 'retries'>) => void;
+  dequeue: (id: string) => void;
+  setLastSync: (date: string) => void;
+  clearQueue: () => void;
+}
+
+export const useOfflineStore = create<OfflineState>()(
+  persist(
+    (set, get) => ({
+      queue: [],
+      lastSyncAt: null,
+      enqueue: (item) =>
+        set({
+          queue: [
+            ...get().queue,
+            {
+              ...item,
+              id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+              createdAt: new Date().toISOString(),
+              retries: 0,
+            },
+          ],
+        }),
+      dequeue: (id) => set({ queue: get().queue.filter((q) => q.id !== id) }),
+      setLastSync: (lastSyncAt) => set({ lastSyncAt }),
+      clearQueue: () => set({ queue: [] }),
+    }),
+    {
+      name: 'mama-me-offline',
+      storage: createJSONStorage(() => zustandMmkvStorage),
+    }
+  )
+);
