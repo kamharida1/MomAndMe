@@ -1,8 +1,8 @@
 -- Mama & Me — Supabase Database Schema
 -- Run: supabase db push (or apply via Supabase Dashboard SQL editor)
 
--- Extensions
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+-- UUID generation: use pgcrypto (uuid-ossp is unreliable on hosted Supabase)
+CREATE EXTENSION IF NOT EXISTS "pgcrypto" WITH SCHEMA "extensions";
 
 -- ============================================================
 -- PROFILES
@@ -44,7 +44,7 @@ CREATE TRIGGER on_auth_user_created
 -- CHILDREN
 -- ============================================================
 CREATE TABLE children (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
   birth_date DATE NOT NULL,
@@ -63,7 +63,7 @@ CREATE INDEX idx_children_user_id ON children(user_id);
 -- GROWTH TRACKING
 -- ============================================================
 CREATE TABLE growth_records (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   child_id UUID NOT NULL REFERENCES children(id) ON DELETE CASCADE,
   recorded_at DATE NOT NULL DEFAULT CURRENT_DATE,
   weight_kg DECIMAL(5,2),
@@ -89,7 +89,7 @@ CREATE TABLE milestone_templates (
 );
 
 CREATE TABLE milestone_completions (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   child_id UUID NOT NULL REFERENCES children(id) ON DELETE CASCADE,
   milestone_id TEXT NOT NULL REFERENCES milestone_templates(id),
   completed_at TIMESTAMPTZ DEFAULT NOW(),
@@ -102,7 +102,7 @@ CREATE TABLE milestone_completions (
 -- MOTHER HEALTH LOGS
 -- ============================================================
 CREATE TABLE mother_health_logs (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   logged_at DATE NOT NULL DEFAULT CURRENT_DATE,
   mood INT CHECK (mood BETWEEN 1 AND 5),
@@ -121,7 +121,7 @@ CREATE INDEX idx_health_logs_user_id ON mother_health_logs(user_id);
 -- VACCINATIONS
 -- ============================================================
 CREATE TABLE vaccination_records (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   child_id UUID NOT NULL REFERENCES children(id) ON DELETE CASCADE,
   vaccine_name TEXT NOT NULL,
   scheduled_date DATE NOT NULL,
@@ -140,7 +140,7 @@ CREATE INDEX idx_vaccinations_scheduled ON vaccination_records(scheduled_date) W
 -- DAILY ROUTINES
 -- ============================================================
 CREATE TABLE daily_routines (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   child_id UUID REFERENCES children(id) ON DELETE SET NULL,
   title TEXT NOT NULL,
@@ -152,7 +152,7 @@ CREATE TABLE daily_routines (
 );
 
 CREATE TABLE routine_completions (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   routine_id UUID NOT NULL REFERENCES daily_routines(id) ON DELETE CASCADE,
   completed_at TIMESTAMPTZ DEFAULT NOW(),
   notes TEXT
@@ -173,7 +173,7 @@ CREATE TABLE exercise_challenges (
 );
 
 CREATE TABLE challenge_enrollments (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   challenge_id TEXT NOT NULL REFERENCES exercise_challenges(id),
   started_at TIMESTAMPTZ DEFAULT NOW(),
@@ -187,7 +187,7 @@ CREATE TABLE challenge_enrollments (
 -- AI COACH
 -- ============================================================
 CREATE TABLE coach_sessions (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   child_id UUID REFERENCES children(id) ON DELETE SET NULL,
   title TEXT NOT NULL DEFAULT 'New conversation',
@@ -196,7 +196,7 @@ CREATE TABLE coach_sessions (
 );
 
 CREATE TABLE coach_messages (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   session_id UUID NOT NULL REFERENCES coach_sessions(id) ON DELETE CASCADE,
   role TEXT NOT NULL CHECK (role IN ('user', 'assistant', 'system')),
   content TEXT NOT NULL,
@@ -209,7 +209,7 @@ CREATE INDEX idx_coach_messages_session ON coach_messages(session_id);
 -- COMMUNITY
 -- ============================================================
 CREATE TABLE community_posts (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   content TEXT NOT NULL CHECK (char_length(content) <= 2000),
   category TEXT CHECK (category IN ('general', 'newborn', 'toddler', 'health', 'nutrition', 'mental_health')),
@@ -220,7 +220,7 @@ CREATE TABLE community_posts (
 );
 
 CREATE TABLE community_comments (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   post_id UUID NOT NULL REFERENCES community_posts(id) ON DELETE CASCADE,
   user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   content TEXT NOT NULL CHECK (char_length(content) <= 1000),
@@ -239,7 +239,7 @@ CREATE TABLE community_likes (
 -- PUSH NOTIFICATIONS
 -- ============================================================
 CREATE TABLE push_tokens (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   token TEXT NOT NULL,
   platform TEXT CHECK (platform IN ('ios', 'android')),
