@@ -1,75 +1,101 @@
 import { useState } from 'react';
 import { ScrollView, View, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ScreenContainer, Heading, BodyText, Card, Button } from '@/shared/components/ui';
+import {
+  AnimatedScreen,
+  AnimatedScreenBody,
+  Heading,
+  BodyText,
+  Card,
+  Button,
+  MotionView,
+  STAGGER_MS,
+  AppHeader,
+} from '@/shared/components/ui';
 import { useTheme } from '@/core/hooks/useTheme';
 import { usePremiumGate } from '@/features/subscription/api/subscription-api';
 import { router } from 'expo-router';
 
-const SAMPLE_MESSAGES = [
-  { role: 'assistant' as const, content: "Hi! I'm your Mama & Me parenting coach. Ask me anything about your baby's development, feeding, sleep, or your own postpartum recovery. How can I help today?" },
+const SAMPLE_MESSAGES: CoachMessage[] = [
+  { role: 'assistant', content: "Hi! I'm your Mama & Me parenting coach. Ask me anything about your baby's development, feeding, sleep, or your own postpartum recovery. How can I help today?" },
 ];
 
+type CoachMessage = { role: 'user' | 'assistant'; content: string };
+
 export default function CoachScreen() {
-  const { colors } = useTheme();
+  const { colors, typography, radii } = useTheme();
   const { isPremium } = usePremiumGate();
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState(SAMPLE_MESSAGES);
 
   if (!isPremium) {
     return (
-      <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
-        <ScreenContainer className="justify-center items-center">
-          <Heading className="text-center mb-3">AI Parenting Coach</Heading>
-          <BodyText muted className="text-center mb-8 px-4">
-            Get personalized, evidence-based parenting guidance powered by AI. Available with Premium.
-          </BodyText>
-          <Button title="Unlock Premium" onPress={() => router.push('/(app)/paywall')} />
-        </ScreenContainer>
-      </SafeAreaView>
+      <AnimatedScreen>
+        <AnimatedScreenBody className="justify-center items-center">
+          <MotionView delay={0} variant="zoomIn">
+            <Heading className="text-center mb-3">AI Parenting Coach</Heading>
+          </MotionView>
+          <MotionView delay={120} variant="fadeIn">
+            <BodyText muted className="text-center mb-8 px-4">
+              Get personalized, evidence-based parenting guidance powered by AI. Available with Premium.
+            </BodyText>
+          </MotionView>
+          <Button title="Unlock Premium" enterDelay={240} onPress={() => router.push('/(app)/paywall')} />
+        </AnimatedScreenBody>
+      </AnimatedScreen>
     );
   }
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
+    <AnimatedScreen ambient={false}>
+      <AppHeader title="AI Coach" subtitle="Personalized parenting guidance" />
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScreenContainer className="flex-1">
-          <Heading className="pt-4 mb-4">AI Coach</Heading>
+        <AnimatedScreenBody className="flex-1 pt-2">
           <ScrollView className="flex-1 mb-4" showsVerticalScrollIndicator={false}>
             {messages.map((msg, i) => (
               <View
                 key={i}
                 className={`mb-3 max-w-[85%] ${msg.role === 'user' ? 'self-end' : 'self-start'}`}
               >
-                <Card style={{
-                  backgroundColor: msg.role === 'user' ? colors.brand : colors.surface,
-                  borderColor: msg.role === 'user' ? colors.brand : colors.border,
-                }}>
-                  <BodyText style={{ color: msg.role === 'user' ? '#FFF' : colors.textSecondary }}>
+                <Card
+                  enterDelay={100 + i * STAGGER_MS}
+                  elevated
+                  style={{
+                    backgroundColor: msg.role === 'user' ? colors.cta : colors.surface,
+                    borderColor: msg.role === 'user' ? colors.accentDark : colors.border,
+                  }}
+                >
+                  <BodyText style={{ color: msg.role === 'user' ? colors.ctaText : colors.text }}>
                     {msg.content}
                   </BodyText>
                 </Card>
               </View>
             ))}
           </ScrollView>
-          <View className="flex-row gap-2 pb-4">
+          <MotionView delay={300} className="flex-row gap-2 pb-4">
             <TextInput
               value={message}
               onChangeText={setMessage}
               placeholder="Ask about feeding, sleep, development..."
               placeholderTextColor={colors.textMuted}
               accessibilityLabel="Message to AI coach"
-              className="flex-1 rounded-2xl px-4 py-3 border"
-              style={{ backgroundColor: colors.surface, borderColor: colors.border, color: colors.text }}
+              className="flex-1 px-4 py-3 border"
+              style={{
+                ...typography.body,
+                backgroundColor: colors.surface,
+                borderColor: colors.borderStrong,
+                borderRadius: radii.md,
+                borderWidth: 1,
+                color: colors.text,
+              }}
             />
             <Button title="Send" size="sm" onPress={() => {
               if (!message.trim()) return;
               setMessages((prev) => [...prev, { role: 'user', content: message }]);
               setMessage('');
             }} />
-          </View>
-        </ScreenContainer>
+          </MotionView>
+        </AnimatedScreenBody>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </AnimatedScreen>
   );
 }

@@ -1,6 +1,14 @@
 import { ScrollView, View, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ScreenContainer, Heading, BodyText, Card } from '@/shared/components/ui';
+import {
+  AnimatedScreen,
+  AnimatedScreenBody,
+  BodyText,
+  Card,
+  MotionView,
+  STAGGER_MS,
+  AppHeader,
+  SectionHeader,
+} from '@/shared/components/ui';
 import { useTheme } from '@/core/hooks/useTheme';
 import { getMilestonesForStage } from '@/features/guidance/data/milestones';
 import { getChildAge, getLifeStage } from '@/shared/utils/age';
@@ -15,33 +23,44 @@ export default function ChildScreen() {
   const feedingGuide = NUTRITION_GUIDES.find((g) => g.lifeStage === 'infant' || g.lifeStage === 'newborn');
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
-      <ScrollView>
-        <ScreenContainer>
-          <Heading className="pt-4 mb-1">Baby Development</Heading>
-          <BodyText muted className="mb-6">{age.label} · {stage.replace('_', ' ')}</BodyText>
-
-          <BodyText className="font-semibold mb-3" style={{ color: colors.text }}>Milestones to watch</BodyText>
-          {milestones.length > 0 ? milestones.map((m) => (
-            <Card key={m.id} className="mb-3">
+    <AnimatedScreen ambient={false}>
+      <AppHeader title="Baby Development" subtitle={`${age.label} · ${stage.replace('_', ' ')}`} />
+      <ScrollView style={{ backgroundColor: colors.background }}>
+        <AnimatedScreenBody className="pt-4">
+          <SectionHeader title="Milestones to watch" />
+          {milestones.length > 0 ? milestones.map((m, index) => (
+            <Card key={m.id} className="mb-3" enterDelay={160 + index * STAGGER_MS} elevated>
               <View className="flex-row justify-between items-start">
                 <View className="flex-1">
-                  <BodyText className="font-semibold" style={{ color: colors.text }}>{m.title}</BodyText>
-                  <BodyText muted className="text-sm mt-1">{m.description}</BodyText>
+                  <BodyText semibold>{m.title}</BodyText>
+                  <BodyText muted className="mt-1">{m.description}</BodyText>
                 </View>
-                <View className="px-2 py-1 rounded-lg" style={{ backgroundColor: colors.sageLight }}>
-                  <Text className="text-xs" style={{ color: colors.sage }}>{m.category}</Text>
+                <View
+                  style={{
+                    paddingHorizontal: 8,
+                    paddingVertical: 4,
+                    borderRadius: 4,
+                    backgroundColor: colors.sageLight,
+                  }}
+                >
+                  <Text style={{ fontSize: 11, fontFamily: 'Inter_600SemiBold', color: colors.sage }}>
+                    {m.category}
+                  </Text>
                 </View>
               </View>
             </Card>
           )) : (
-            <BodyText muted>No milestones for this stage yet — check back soon!</BodyText>
+            <MotionView delay={160}>
+              <BodyText muted>No milestones for this stage yet — check back soon!</BodyText>
+            </MotionView>
           )}
 
           {feedingGuide && (
             <>
-              <BodyText className="font-semibold mb-3 mt-4" style={{ color: colors.text }}>Feeding guidance</BodyText>
-              <Card>
+              <MotionView delay={300}>
+                <BodyText className="font-semibold mb-3 mt-4" style={{ color: colors.text }}>Feeding guidance</BodyText>
+              </MotionView>
+              <Card enterDelay={370}>
                 <BodyText className="font-semibold mb-1" style={{ color: colors.text }}>{feedingGuide.title}</BodyText>
                 <BodyText muted className="text-sm mb-3">{feedingGuide.description}</BodyText>
                 {feedingGuide.tips.map((tip) => (
@@ -51,12 +70,14 @@ export default function ChildScreen() {
             </>
           )}
 
-          <BodyText className="font-semibold mb-3 mt-6" style={{ color: colors.text }}>Vaccination schedule</BodyText>
-          <Card>
+          <MotionView delay={440}>
+            <BodyText className="font-semibold mb-3 mt-6" style={{ color: colors.text }}>Vaccination schedule</BodyText>
+          </MotionView>
+          <Card enterDelay={510}>
             <BodyText muted className="text-sm">Connect Supabase to enable vaccination reminders based on CDC/WHO schedules for your region.</BodyText>
           </Card>
-        </ScreenContainer>
+        </AnimatedScreenBody>
       </ScrollView>
-    </SafeAreaView>
+    </AnimatedScreen>
   );
 }

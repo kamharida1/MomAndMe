@@ -1,5 +1,7 @@
-import { useColorScheme } from 'react-native';
+import { useColorScheme, Platform } from 'react-native';
 import { useAppStore } from '@/core/stores';
+import { getTypography } from '@/core/theme/typography';
+import { palette, radii, shadows, fontFamily } from '@/core/theme/tokens';
 
 export function useTheme() {
   const systemScheme = useColorScheme();
@@ -9,23 +11,72 @@ export function useTheme() {
     themePreference === 'system' ? (systemScheme ?? 'light') : themePreference;
 
   const isDark = resolvedTheme === 'dark';
+  const d = palette.dark;
 
   const colors = {
-    background: isDark ? '#1A1215' : '#FFFBFC',
-    surface: isDark ? '#2A1F23' : '#FFFFFF',
-    surfaceElevated: isDark ? '#35282D' : '#FFF5F7',
-    text: isDark ? '#FFF5F7' : '#2A1F23',
-    textSecondary: isDark ? '#C4B0B6' : '#6B5A60',
-    textMuted: isDark ? '#8A757C' : '#9A8A90',
-    brand: '#E86B8A',
-    brandLight: isDark ? '#4A2A35' : '#FFE8ED',
-    sage: '#5C8A5C',
-    sageLight: isDark ? '#2A3D2A' : '#E8EFE8',
-    border: isDark ? '#3D2F35' : '#F0E4E8',
-    error: '#E53E3E',
-    warning: '#D69E2E',
-    success: '#38A169',
+    background: isDark ? d.page : palette.page,
+    surface: isDark ? d.surface : palette.surface,
+    surfaceElevated: isDark ? d.surfaceRaised : palette.white,
+    surfaceMuted: isDark ? d.surfaceMuted : palette.surfaceMuted,
+    text: isDark ? d.ink : palette.ink,
+    textSecondary: isDark ? d.inkSecondary : palette.inkSecondary,
+    textMuted: isDark ? d.inkMuted : palette.inkMuted,
+    textInverse: palette.inkInverse,
+
+    header: isDark ? d.header : palette.header,
+    headerElevated: isDark ? d.headerElevated : palette.headerElevated,
+
+    border: isDark ? d.border : palette.border,
+    borderStrong: isDark ? d.borderStrong : palette.borderStrong,
+    divider: palette.divider,
+
+    cta: palette.cta,
+    ctaPressed: palette.ctaPressed,
+    ctaText: palette.ctaText,
+    accent: isDark ? d.accent : palette.accent,
+    accentDark: palette.accentDark,
+    link: isDark ? d.link : palette.link,
+
+    brand: isDark ? d.brand : palette.brand,
+    brandDark: palette.brandDark,
+    brandLight: isDark ? d.brandSurface : palette.brandSurface,
+
+    // Legacy aliases used across screens
+    sage: palette.success,
+    sageLight: palette.successSurface,
+
+    error: palette.error,
+    errorSurface: palette.errorSurface,
+    warning: palette.warning,
+    warningSurface: palette.warningSurface,
+    success: palette.success,
+    successSurface: palette.successSurface,
   };
 
-  return { isDark, resolvedTheme, colors, themePreference };
+  const typography = getTypography(isDark);
+
+  return {
+    isDark,
+    resolvedTheme,
+    themePreference,
+    colors,
+    typography,
+    radii,
+    shadows,
+    fonts: fontFamily,
+  };
+}
+
+export type AppTheme = ReturnType<typeof useTheme>;
+
+/** Amazon-style card shadow — use on elevated surfaces */
+export function useCardStyle(elevated = false) {
+  const { colors, shadows: shadowTokens, radii: radius } = useTheme();
+  return {
+    backgroundColor: colors.surface,
+    borderWidth: Platform.OS === 'android' ? 1 : 0,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    ...(elevated ? shadowTokens.raised : shadowTokens.card),
+  };
 }

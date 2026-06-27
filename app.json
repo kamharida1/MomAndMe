@@ -7,16 +7,13 @@
     "icon": "./assets/images/icon.png",
     "scheme": "mamaandme",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/images/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#FFFBFC"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.mamaandme.app",
       "infoPlist": {
-        "UIBackgroundModes": ["remote-notification"]
+        "UIBackgroundModes": [
+          "remote-notification"
+        ]
       }
     },
     "android": {
@@ -27,7 +24,10 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "permissions": ["RECEIVE_BOOT_COMPLETED", "VIBRATE"]
+      "permissions": [
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -46,17 +46,12 @@
           "backgroundColor": "#FFFBFC"
         }
       ],
+      "expo-font",
       [
-        "onesignal-expo-plugin",
+        "expo-image-picker",
         {
-          "mode": "development"
-        }
-      ],
-      [
-        "@sentry/react-native/expo",
-        {
-          "organization": "mama-and-me",
-          "project": "mama-and-me-mobile"
+          "photosPermission": "Mama & Me uses your photo library to set your baby's profile picture.",
+          "cameraPermission": "Mama & Me uses your camera to capture profile and milestone photos."
         }
       ]
     ],

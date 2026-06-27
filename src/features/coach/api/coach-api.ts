@@ -55,7 +55,7 @@ export const coachApi = {
 };
 
 export const analyticsApi = {
-  track(event: string, properties?: Record<string, unknown>) {
+  track(event: string, properties?: Record<string, string | number | boolean | null>) {
     if (!env.posthogApiKey) return;
     // PostHog initialized in AnalyticsProvider
     import('@/core/lib/analytics').then(({ analytics }) => {
@@ -63,7 +63,7 @@ export const analyticsApi = {
     });
   },
 
-  identify(userId: string, traits?: Record<string, unknown>) {
+  identify(userId: string, traits?: Record<string, string | number | boolean | null>) {
     if (!env.posthogApiKey) return;
     import('@/core/lib/analytics').then(({ analytics }) => {
       analytics.identify(userId, traits);

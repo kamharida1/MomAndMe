@@ -1,5 +1,6 @@
 import { Redirect } from 'expo-router';
 import { useAuthStore } from '@/core/stores';
+import { shouldBypassOnboarding } from '@/core/config/super-admin';
 
 export default function Index() {
   const { isLoading, isAuthenticated, profile } = useAuthStore();
@@ -10,7 +11,7 @@ export default function Index() {
     return <Redirect href="/(auth)/welcome" />;
   }
 
-  if (profile && !profile.onboarding_completed) {
+  if (profile && !profile.onboarding_completed && !shouldBypassOnboarding(profile)) {
     return <Redirect href="/(onboarding)" />;
   }
 

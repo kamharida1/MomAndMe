@@ -1,75 +1,102 @@
-import { useState } from 'react';
-import { View, Alert } from 'react-native';
-import { router, useLocalSearchParams } from 'expo-router';
-import { ScreenContainer, Button, Heading, BodyText, Card } from '@/shared/components/ui';
+import { ScrollView, View } from 'react-native';
 import { useTheme } from '@/core/hooks/useTheme';
-import { useAuthStore } from '@/core/stores';
-import { authApi } from '@/features/auth/api/auth-api';
-import { supabase } from '@/core/lib/supabase';
-
-const GOALS = [
-  'Postpartum recovery',
-  'Baby development tracking',
-  'Nutrition guidance',
-  'Exercise & fitness',
-  'Mental wellbeing',
-  'Community support',
-];
+import {
+  AnimatedScreen,
+  AnimatedScreenBody,
+  AppHeader,
+  Button,
+  BodyText,
+  Heading,
+  MotionView,
+  ProgressBar,
+  STAGGER_MS,
+} from '@/shared/components/ui';
+import { SelectableCard, ToggleRow } from '@/shared/components/ui/onboarding';
+import {
+  ONBOARDING_STEP_LABELS,
+  ONBOARDING_TOTAL_STEPS,
+} from '@/features/onboarding/data/onboarding-overview';
+import { usePreferencesForm } from '@/features/onboarding/hooks/usePreferencesForm';
 
 export default function PreferencesScreen() {
   const { colors } = useTheme();
-  const { user } = useAuthStore();
-  const { childName, birthDate } = useLocalSearchParams<{ childName?: string; birthDate?: string }>();
-  const [selected, setSelected] = useState<string[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  const toggle = (goal: string) => {
-    setSelected((prev) =>
-      prev.includes(goal) ? prev.filter((g) => g !== goal) : [...prev, goal]
-    );
-  };
-
-  const handleFinish = async () => {
-    if (!user) return;
-    setLoading(true);
-    try {
-      if (childName) {
-        await supabase.from('children').insert({
-          user_id: user.id,
-          name: childName,
-          birth_date: birthDate || new Date().toISOString().split('T')[0],
-        });
-      }
-      await authApi.updateProfile(user.id, { onboarding_completed: true });
-      router.replace('/(app)/(tabs)');
-    } catch (error) {
-      Alert.alert('Error', (error as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    goals,
+    selected,
+    notificationsOptIn,
+    setNotificationsOptIn,
+    toggleGoal,
+    finish,
+    showEmptyHint,
+    isSubmitting,
+  } = usePreferencesForm();
 
   return (
-    <ScreenContainer>
-      <View className="pt-12">
-        <Heading className="mb-2">What matters most?</Heading>
-        <BodyText muted className="mb-6">Select your priorities — we'll tailor your daily feed</BodyText>
+    <AnimatedScreen ambient={false}>
+      <AppHeader title="Your priorities" subtitle="Step 4 — personalize your feed" />
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <AnimatedScreenBody className="pt-4 pb-4">
+          <ProgressBar
+            currentStep={4}
+            totalSteps={ONBOARDING_TOTAL_STEPS}
+            label={ONBOARDING_STEP_LABELS[3]}
+          />
 
-        <View className="gap-3 mb-8">
-          {GOALS.map((goal) => (
-            <Card key={goal} onPress={() => toggle(goal)}>
-              <BodyText
-                className="font-medium"
-                style={{ color: selected.includes(goal) ? colors.brand : colors.text }}
-              >
-                {selected.includes(goal) ? '✓ ' : ''}{goal}
+          <MotionView delay={0} variant="fadeDown">
+            <Heading size="h2" className="mb-2">
+              What matters most?
+            </Heading>
+            <BodyText muted className="mb-4">
+              Select your priorities — we'll tailor tips, challenges, and home content.
+            </BodyText>
+            {showEmptyHint ? (
+              <BodyText style={{ color: colors.warning, marginBottom: 12 }}>
+                Select at least one priority to personalize your feed.
               </BodyText>
-            </Card>
-          ))}
-        </View>
+            ) : null}
+          </MotionView>
 
-        <Button title="Start My Journey" onPress={handleFinish} loading={loading} fullWidth />
+          <View style={{ gap: 10, marginBottom: 16 }}>
+            {goals.map((goal, index) => (
+              <MotionView key={goal.id} delay={80 + index * 50} variant="fadeUp">
+                <SelectableCard
+                  emoji={goal.emoji}
+                  label={goal.label}
+                  selected={selected.includes(goal.id)}
+                  onPress={() => toggleGoal(goal.id)}
+                />
+              </MotionView>
+            ))}
+          </View>
+
+          <MotionView delay={400} variant="fadeIn">
+            <ToggleRow
+              label="Enable notifications"
+              description="Daily tips, milestone reminders, and vaccine alerts"
+              value={notificationsOptIn}
+              onValueChange={setNotificationsOptIn}
+            />
+          </MotionView>
+        </AnimatedScreenBody>
+      </ScrollView>
+
+      <View
+        style={{
+          paddingHorizontal: 16,
+          paddingTop: 12,
+          paddingBottom: 24,
+          borderTopWidth: 1,
+          borderTopColor: colors.border,
+          backgroundColor: colors.surface,
+        }}
+      >
+        <Button
+          title="Start My Journey"
+          fullWidth
+          loading={isSubmitting}
+          onPress={() => void finish()}
+        />
       </View>
-    </ScreenContainer>
+    </AnimatedScreen>
   );
 }

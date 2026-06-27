@@ -1,6 +1,17 @@
 import { useEffect } from 'react';
-import { useAuthStore } from '@/core/stores';
+import { useAuthStore, useSubscriptionStore } from '@/core/stores';
 import { authApi } from '@/features/auth/api/auth-api';
+import { shouldGrantPremiumAccess } from '@/core/config/super-admin';
+
+function syncSuperAdminEntitlements(profile: Awaited<ReturnType<typeof authApi.getProfile>>) {
+  if (shouldGrantPremiumAccess(profile)) {
+    useSubscriptionStore.getState().setSubscription({
+      isPremium: true,
+      tier: profile?.subscription_tier === 'family' ? 'family' : 'premium',
+      expirationDate: null,
+    });
+  }
+}
 
 export function useAuthListener() {
   const { setSession, setProfile, setLoading, reset } = useAuthStore();
@@ -11,6 +22,7 @@ export function useAuthListener() {
       if (session?.user) {
         const profile = await authApi.getProfile(session.user.id);
         setProfile(profile);
+        syncSuperAdminEntitlements(profile);
       }
       setLoading(false);
     });
@@ -20,6 +32,7 @@ export function useAuthListener() {
       if (session?.user) {
         const profile = await authApi.getProfile(session.user.id);
         setProfile(profile);
+        syncSuperAdminEntitlements(profile);
       } else {
         setProfile(null);
         reset();

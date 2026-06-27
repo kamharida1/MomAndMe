@@ -1,7 +1,16 @@
 import { useState } from 'react';
 import { View, TextInput, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { Link, router } from 'expo-router';
-import { ScreenContainer, Button, Heading, BodyText } from '@/shared/components/ui';
+import {
+  AnimatedScreen,
+  AnimatedScreenBody,
+  Button,
+  Heading,
+  BodyText,
+  MotionView,
+  Stagger,
+  STAGGER_MS,
+} from '@/shared/components/ui';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { analyticsApi } from '@/features/coach/api/coach-api';
@@ -41,47 +50,52 @@ export default function SignUpScreen() {
     color: colors.text,
   };
 
+  const fields = [
+    { label: 'Full name', value: fullName, onChangeText: setFullName, placeholder: 'Jane Doe', autoComplete: 'name' as const, secure: false, autoCapitalize: 'words' as const },
+    { label: 'Email', value: email, onChangeText: setEmail, placeholder: 'you@example.com', autoComplete: 'email' as const, secure: false, autoCapitalize: 'none' as const, keyboardType: 'email-address' as const },
+    { label: 'Password', value: password, onChangeText: setPassword, placeholder: 'Min. 8 characters', autoComplete: 'password-new' as const, secure: true, autoCapitalize: 'none' as const },
+  ];
+
   return (
-    <ScreenContainer>
+    <AnimatedScreen>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-          <View className="pt-12 pb-8">
-            <Heading className="mb-2">Create your account</Heading>
-            <BodyText muted>Start your motherhood journey with us</BodyText>
-          </View>
+          <AnimatedScreenBody>
+            <MotionView delay={0} variant="fadeDown" className="pt-12 pb-8">
+              <Heading className="mb-2">Create your account</Heading>
+              <BodyText muted>Start your motherhood journey with us</BodyText>
+            </MotionView>
 
-          <View className="gap-4">
-            {(['Full name', 'Email', 'Password'] as const).map((label, i) => {
-              const props = [
-                { value: fullName, onChangeText: setFullName, placeholder: 'Jane Doe', autoComplete: 'name' as const, secure: false },
-                { value: email, onChangeText: setEmail, placeholder: 'you@example.com', autoComplete: 'email' as const, secure: false, keyboard: 'email-address' as const },
-                { value: password, onChangeText: setPassword, placeholder: 'Min. 8 characters', autoComplete: 'password-new' as const, secure: true },
-              ][i];
-              return (
-                <View key={label}>
-                  <BodyText className="mb-2 font-medium">{label}</BodyText>
+            <View className="gap-4">
+              {fields.map((field, index) => (
+                <Stagger key={field.label} index={index} baseDelay={120}>
+                  <BodyText className="mb-2 font-medium">{field.label}</BodyText>
                   <TextInput
-                    {...props}
+                    value={field.value}
+                    onChangeText={field.onChangeText}
+                    placeholder={field.placeholder}
                     placeholderTextColor={colors.textMuted}
-                    autoCapitalize={i === 1 ? 'none' : 'words'}
-                    secureTextEntry={props.secure}
-                    accessibilityLabel={label}
+                    autoCapitalize={field.autoCapitalize}
+                    keyboardType={field.keyboardType}
+                    secureTextEntry={field.secure}
+                    autoComplete={field.autoComplete}
+                    accessibilityLabel={field.label}
                     className="rounded-xl px-4 py-3.5 border text-base"
                     style={inputStyle}
                   />
-                </View>
-              );
-            })}
-          </View>
+                </Stagger>
+              ))}
+            </View>
 
-          <View className="mt-8 gap-3">
-            <Button title="Create Account" onPress={handleSignUp} loading={loading} fullWidth />
-            <Link href="/(auth)/sign-in" asChild>
-              <Button title="Already have an account?" variant="ghost" fullWidth />
-            </Link>
-          </View>
+            <View className="mt-8 gap-3">
+              <Button title="Create Account" onPress={handleSignUp} loading={loading} fullWidth enterDelay={120 + fields.length * STAGGER_MS} />
+              <Link href="/(auth)/sign-in" asChild>
+                <Button title="Already have an account?" variant="ghost" fullWidth enterDelay={190 + fields.length * STAGGER_MS} />
+              </Link>
+            </View>
+          </AnimatedScreenBody>
         </ScrollView>
       </KeyboardAvoidingView>
-    </ScreenContainer>
+    </AnimatedScreen>
   );
 }

@@ -1,9 +1,21 @@
 import { Platform } from 'react-native';
-import Purchases, { LOG_LEVEL, type CustomerInfo } from 'react-native-purchases';
 import { env, SUBSCRIPTION_ENTITLEMENTS } from '@/core/config';
-import { useSubscriptionStore } from '@/core/stores';
+import { shouldGrantPremiumAccess } from '@/core/config/super-admin';
+import { isExpoGo } from '@/core/lib/runtime';
+import { useAuthStore, useSubscriptionStore } from '@/core/stores';
+
+type CustomerInfo = import('react-native-purchases').CustomerInfo;
 
 export async function initializeRevenueCat(userId?: string) {
+  if (isExpoGo) {
+    console.warn('[RevenueCat] Subscriptions are unavailable in Expo Go');
+    useSubscriptionStore.getState().setLoading(false);
+    return;
+  }
+
+  const Purchases = (await import('react-native-purchases')).default;
+  const { LOG_LEVEL } = await import('react-native-purchases');
+
   if (__DEV__) {
     Purchases.setLogLevel(LOG_LEVEL.DEBUG);
   }
@@ -41,30 +53,87 @@ export function syncSubscriptionFromCustomerInfo(info: CustomerInfo) {
   return { isPremium, tier, expirationDate };
 }
 
+const expoGoSubscriptionApi = {
+  async getCustomerInfo() {
+    const profile = useAuthStore.getState().profile;
+    if (shouldGrantPremiumAccess(profile)) {
+      const tier = profile?.subscription_tier === 'family' ? ('family' as const) : ('premium' as const);
+      useSubscriptionStore.getState().setSubscription({
+        isPremium: true,
+        tier,
+        expirationDate: null,
+      });
+      return {
+        isPremium: true,
+        tier,
+        expirationDate: null,
+      };
+    }
+
+    useSubscriptionStore.getState().setLoading(false);
+    return { isPremium: false, tier: 'free' as const, expirationDate: null };
+  },
+  async getOfferings() {
+    return null;
+  },
+  async purchasePackage(_packageIdentifier: string) {
+    throw new Error('Subscriptions are unavailable in Expo Go. Use a development build.');
+  },
+  async restorePurchases() {
+    return { isPremium: false, tier: 'free' as const, expirationDate: null };
+  },
+};
+
+async function getNativeSubscriptionApi() {
+  const Purchases = (await import('react-native-purchases')).default;
+
+  return {
+    async getCustomerInfo() {
+      const info = await Purchases.getCustomerInfo();
+      return syncSubscriptionFromCustomerInfo(info);
+    },
+
+    async getOfferings() {
+      const offerings = await Purchases.getOfferings();
+      return offerings.current;
+    },
+
+    async purchasePackage(packageIdentifier: string) {
+      const offerings = await Purchases.getOfferings();
+      const pkg = offerings.current?.availablePackages.find(
+        (p) => p.identifier === packageIdentifier
+      );
+      if (!pkg) throw new Error('Package not found');
+      const { customerInfo } = await Purchases.purchasePackage(pkg);
+      return syncSubscriptionFromCustomerInfo(customerInfo);
+    },
+
+    async restorePurchases() {
+      const info = await Purchases.restorePurchases();
+      return syncSubscriptionFromCustomerInfo(info);
+    },
+  };
+}
+
 export const subscriptionApi = {
   async getCustomerInfo() {
-    const info = await Purchases.getCustomerInfo();
-    return syncSubscriptionFromCustomerInfo(info);
+    if (isExpoGo) return expoGoSubscriptionApi.getCustomerInfo();
+    return (await getNativeSubscriptionApi()).getCustomerInfo();
   },
 
   async getOfferings() {
-    const offerings = await Purchases.getOfferings();
-    return offerings.current;
+    if (isExpoGo) return expoGoSubscriptionApi.getOfferings();
+    return (await getNativeSubscriptionApi()).getOfferings();
   },
 
   async purchasePackage(packageIdentifier: string) {
-    const offerings = await Purchases.getOfferings();
-    const pkg = offerings.current?.availablePackages.find(
-      (p) => p.identifier === packageIdentifier
-    );
-    if (!pkg) throw new Error('Package not found');
-    const { customerInfo } = await Purchases.purchasePackage(pkg);
-    return syncSubscriptionFromCustomerInfo(customerInfo);
+    if (isExpoGo) return expoGoSubscriptionApi.purchasePackage(packageIdentifier);
+    return (await getNativeSubscriptionApi()).purchasePackage(packageIdentifier);
   },
 
   async restorePurchases() {
-    const info = await Purchases.restorePurchases();
-    return syncSubscriptionFromCustomerInfo(info);
+    if (isExpoGo) return expoGoSubscriptionApi.restorePurchases();
+    return (await getNativeSubscriptionApi()).restorePurchases();
   },
 };
 

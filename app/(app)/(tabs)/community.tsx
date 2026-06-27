@@ -1,6 +1,13 @@
 import { ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ScreenContainer, Heading, BodyText, Card } from '@/shared/components/ui';
+import {
+  AnimatedScreen,
+  AnimatedScreenBody,
+  Heading,
+  BodyText,
+  Card,
+  MotionView,
+  STAGGER_MS,
+} from '@/shared/components/ui';
 import { useTheme } from '@/core/hooks/useTheme';
 
 const CATEGORIES = [
@@ -20,22 +27,24 @@ export default function CommunityScreen() {
   const { colors } = useTheme();
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
+    <AnimatedScreen>
       <ScrollView>
-        <ScreenContainer>
-          <Heading className="pt-4 mb-1">Community</Heading>
-          <BodyText muted className="mb-4">Connect with moms on the same journey</BodyText>
+        <AnimatedScreenBody>
+          <MotionView delay={0} variant="fadeDown" className="pt-4">
+            <Heading className="mb-1">Community</Heading>
+            <BodyText muted className="mb-4">Connect with moms on the same journey</BodyText>
+          </MotionView>
 
           <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-6">
-            {CATEGORIES.map((cat) => (
-              <Card key={cat.id} className="mr-3 px-4 py-2">
+            {CATEGORIES.map((cat, index) => (
+              <Card key={cat.id} className="mr-3 px-4 py-2" enterDelay={100 + index * STAGGER_MS}>
                 <BodyText>{cat.emoji} {cat.label}</BodyText>
               </Card>
             ))}
           </ScrollView>
 
-          {SAMPLE_POSTS.map((post) => (
-            <Card key={post.id} className="mb-3">
+          {SAMPLE_POSTS.map((post, index) => (
+            <Card key={post.id} className="mb-3" enterDelay={380 + index * STAGGER_MS}>
               <BodyText className="font-semibold text-sm mb-2" style={{ color: colors.brand }}>{post.author}</BodyText>
               <BodyText style={{ color: colors.text }}>{post.content}</BodyText>
               <View className="flex-row mt-3 gap-4">
@@ -44,8 +53,8 @@ export default function CommunityScreen() {
               </View>
             </Card>
           ))}
-        </ScreenContainer>
+        </AnimatedScreenBody>
       </ScrollView>
-    </SafeAreaView>
+    </AnimatedScreen>
   );
 }

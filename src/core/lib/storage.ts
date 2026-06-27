@@ -1,28 +1,21 @@
-import { MMKV } from 'react-native-mmkv';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '@/core/config';
 
-export const storage = new MMKV({ id: 'mama-me-storage' });
+export const appStorage = AsyncStorage;
 
-export const mmkvStorage = {
-  getString: (key: string) => storage.getString(key),
-  set: (key: string, value: string | number | boolean) => storage.set(key, value),
-  delete: (key: string) => storage.delete(key),
-  getBoolean: (key: string) => storage.getBoolean(key),
-  getNumber: (key: string) => storage.getNumber(key),
-};
-
-export function getActiveChildId(): string | null {
-  return mmkvStorage.getString(STORAGE_KEYS.activeChildId) ?? null;
+export async function getActiveChildId(): Promise<string | null> {
+  return appStorage.getItem(STORAGE_KEYS.activeChildId);
 }
 
-export function setActiveChildId(childId: string) {
-  mmkvStorage.set(STORAGE_KEYS.activeChildId, childId);
+export async function setActiveChildId(childId: string) {
+  await appStorage.setItem(STORAGE_KEYS.activeChildId, childId);
 }
 
-export function isOnboardingComplete(): boolean {
-  return mmkvStorage.getBoolean(STORAGE_KEYS.onboardingComplete) ?? false;
+export async function isOnboardingComplete(): Promise<boolean> {
+  const value = await appStorage.getItem(STORAGE_KEYS.onboardingComplete);
+  return value === 'true';
 }
 
-export function setOnboardingComplete(complete: boolean) {
-  mmkvStorage.set(STORAGE_KEYS.onboardingComplete, complete);
+export async function setOnboardingComplete(complete: boolean) {
+  await appStorage.setItem(STORAGE_KEYS.onboardingComplete, String(complete));
 }

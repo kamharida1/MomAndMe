@@ -1,40 +1,26 @@
 import { Link, Stack } from 'expo-router';
-import { StyleSheet } from 'react-native';
-
-import { Text, View } from '@/components/Themed';
+import { Text } from 'react-native';
+import { AnimatedScreen, AnimatedScreenBody, MotionView } from '@/shared/components/ui';
+import { useTheme } from '@/core/hooks/useTheme';
 
 export default function NotFoundScreen() {
+  const { colors } = useTheme();
+
   return (
     <>
       <Stack.Screen options={{ title: 'Oops!' }} />
-      <View style={styles.container}>
-        <Text style={styles.title}>This screen doesn't exist.</Text>
-
-        <Link href="/" style={styles.link}>
-          <Text style={styles.linkText}>Go to home screen!</Text>
-        </Link>
-      </View>
+      <AnimatedScreen>
+        <AnimatedScreenBody className="flex-1 items-center justify-center">
+          <MotionView delay={0} variant="zoomIn">
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: colors.text }}>This screen doesn't exist.</Text>
+          </MotionView>
+          <MotionView delay={150}>
+            <Link href="/" style={{ marginTop: 15, paddingVertical: 15 }}>
+              <Text style={{ fontSize: 14, color: colors.brand }}>Go to home screen!</Text>
+            </Link>
+          </MotionView>
+        </AnimatedScreenBody>
+      </AnimatedScreen>
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-  },
-  link: {
-    marginTop: 15,
-    paddingVertical: 15,
-  },
-  linkText: {
-    fontSize: 14,
-    color: '#2e78b7',
-  },
-});

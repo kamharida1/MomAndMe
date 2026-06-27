@@ -1,14 +1,10 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { Session, User } from '@supabase/supabase-js';
 import type { Profile, Child } from '@/core/types/database';
-import { mmkvStorage } from '@/core/lib/storage';
 
-const zustandMmkvStorage = {
-  getItem: (name: string) => mmkvStorage.getString(name) ?? null,
-  setItem: (name: string, value: string) => mmkvStorage.set(name, value),
-  removeItem: (name: string) => mmkvStorage.delete(name),
-};
+const zustandStorage = createJSONStorage(() => AsyncStorage);
 
 interface AuthState {
   session: Session | null;
@@ -49,7 +45,7 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'mama-me-auth',
-      storage: createJSONStorage(() => zustandMmkvStorage),
+      storage: zustandStorage,
       partialize: (state) => ({
         profile: state.profile,
       }),
@@ -62,10 +58,14 @@ interface AppState {
   children: Child[];
   theme: 'light' | 'dark' | 'system';
   hasCompletedOnboarding: boolean;
+  onboardingGoals: string[];
+  notificationsOptIn: boolean;
   setActiveChildId: (id: string | null) => void;
   setChildren: (children: Child[]) => void;
   setTheme: (theme: 'light' | 'dark' | 'system') => void;
   setOnboardingComplete: (complete: boolean) => void;
+  setOnboardingGoals: (goals: string[]) => void;
+  setNotificationsOptIn: (optIn: boolean) => void;
 }
 
 export const useAppStore = create<AppState>()(
@@ -75,14 +75,18 @@ export const useAppStore = create<AppState>()(
       children: [],
       theme: 'system',
       hasCompletedOnboarding: false,
+      onboardingGoals: [],
+      notificationsOptIn: true,
       setActiveChildId: (activeChildId) => set({ activeChildId }),
       setChildren: (children) => set({ children }),
       setTheme: (theme) => set({ theme }),
       setOnboardingComplete: (hasCompletedOnboarding) => set({ hasCompletedOnboarding }),
+      setOnboardingGoals: (onboardingGoals) => set({ onboardingGoals }),
+      setNotificationsOptIn: (notificationsOptIn) => set({ notificationsOptIn }),
     }),
     {
       name: 'mama-me-app',
-      storage: createJSONStorage(() => zustandMmkvStorage),
+      storage: zustandStorage,
     }
   )
 );
@@ -158,7 +162,7 @@ export const useOfflineStore = create<OfflineState>()(
     }),
     {
       name: 'mama-me-offline',
-      storage: createJSONStorage(() => zustandMmkvStorage),
+      storage: zustandStorage,
     }
   )
 );

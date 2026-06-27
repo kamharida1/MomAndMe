@@ -6,8 +6,10 @@ export default function OnboardingLayout() {
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="mother-profile" />
       <Stack.Screen name="add-child" />
       <Stack.Screen name="preferences" />
+      <Stack.Screen name="permissions" />
     </Stack>
   );
 }

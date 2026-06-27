@@ -1,7 +1,14 @@
 import { useState } from 'react';
-import { View, TextInput, Alert } from 'react-native';
+import { TextInput, Alert } from 'react-native';
 import { router } from 'expo-router';
-import { ScreenContainer, Button, Heading, BodyText } from '@/shared/components/ui';
+import {
+  AnimatedScreen,
+  AnimatedScreenBody,
+  Button,
+  Heading,
+  BodyText,
+  MotionView,
+} from '@/shared/components/ui';
 import { useTheme } from '@/core/hooks/useTheme';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
@@ -29,27 +36,31 @@ export default function ForgotPasswordScreen() {
   };
 
   return (
-    <ScreenContainer>
-      <View className="pt-12">
-        <Heading className="mb-2">Reset password</Heading>
-        <BodyText muted className="mb-8">
-          {sent
-            ? 'Check your email for a reset link.'
-            : "Enter your email and we'll send you a reset link."}
-        </BodyText>
+    <AnimatedScreen>
+      <AnimatedScreenBody className="pt-12">
+        <MotionView delay={0} variant="fadeDown">
+          <Heading className="mb-2">Reset password</Heading>
+          <BodyText muted className="mb-8">
+            {sent
+              ? 'Check your email for a reset link.'
+              : "Enter your email and we'll send you a reset link."}
+          </BodyText>
+        </MotionView>
 
         {!sent && (
-          <TextInput
-            value={email}
-            onChangeText={setEmail}
-            placeholder="you@example.com"
-            placeholderTextColor={colors.textMuted}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            accessibilityLabel="Email address"
-            className="rounded-xl px-4 py-3.5 border text-base mb-6"
-            style={{ backgroundColor: colors.surface, borderColor: colors.border, color: colors.text }}
-          />
+          <MotionView delay={120}>
+            <TextInput
+              value={email}
+              onChangeText={setEmail}
+              placeholder="you@example.com"
+              placeholderTextColor={colors.textMuted}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              accessibilityLabel="Email address"
+              className="rounded-xl px-4 py-3.5 border text-base mb-6"
+              style={{ backgroundColor: colors.surface, borderColor: colors.border, color: colors.text }}
+            />
+          </MotionView>
         )}
 
         <Button
@@ -57,8 +68,9 @@ export default function ForgotPasswordScreen() {
           onPress={sent ? () => router.back() : handleReset}
           loading={loading}
           fullWidth
+          enterDelay={sent ? 120 : 220}
         />
-      </View>
-    </ScreenContainer>
+      </AnimatedScreenBody>
+    </AnimatedScreen>
   );
 }

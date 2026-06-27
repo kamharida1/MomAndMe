@@ -1,86 +1,118 @@
 import { ScrollView, View, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ScreenContainer, Heading, BodyText, Card, Button } from '@/shared/components/ui';
+import {
+  AnimatedScreen,
+  AnimatedScreenBody,
+  Card,
+  Button,
+  AppHeader,
+  SectionHeader,
+  QuickActionGrid,
+} from '@/shared/components/ui';
 import { useTheme } from '@/core/hooks/useTheme';
-import { useAuthStore } from '@/core/stores';
+import { useAuthStore, useAppStore } from '@/core/stores';
 import { getDailyTip } from '@/features/guidance/data/daily-tips';
 import { getChildAge, getLifeStage } from '@/shared/utils/age';
 import { router } from 'expo-router';
 import { usePremiumGate } from '@/features/subscription/api/subscription-api';
 
 export default function HomeScreen() {
-  const { colors } = useTheme();
+  const { colors, typography, radii } = useTheme();
   const { profile } = useAuthStore();
+  const children = useAppStore((s) => s.children);
+  const activeChildId = useAppStore((s) => s.activeChildId);
   const { isPremium } = usePremiumGate();
 
-  const childBirthDate = '2026-01-01';
+  const activeChild =
+    children.find((c) => c.id === activeChildId) ?? children[0] ?? null;
+  const childBirthDate = activeChild?.birth_date ?? '2026-01-01';
   const age = getChildAge(childBirthDate);
   const stage = getLifeStage(childBirthDate);
-  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
+  const dayOfYear = Math.floor(
+    (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000
+  );
   const dailyTip = getDailyTip(stage, dayOfYear);
+  const firstName = profile?.full_name?.split(' ')[0];
 
   const quickActions = [
-    { label: 'Log health', emoji: '📝', route: '/(app)/(tabs)/health' },
-    { label: 'Growth', emoji: '📈', route: '/(app)/(tabs)/child' },
-    { label: 'Routines', emoji: '⏰', route: '/(app)/(tabs)/child' },
-    { label: 'Challenges', emoji: '🏃‍♀️', route: '/(app)/(tabs)/health' },
+    { id: 'health', label: 'Log health', emoji: '📝', route: '/(app)/(tabs)/health' },
+    { id: 'growth', label: 'Growth', emoji: '📈', route: '/(app)/(tabs)/child' },
+    { id: 'routines', label: 'Routines', emoji: '⏰', route: '/(app)/(tabs)/child' },
+    { id: 'challenges', label: 'Challenges', emoji: '🏃‍♀️', route: '/(app)/(tabs)/health' },
   ];
 
   return (
-    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <ScreenContainer>
-          <View className="pt-4 pb-2">
-            <BodyText muted>Good morning{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}</BodyText>
-            <Heading className="text-2xl mt-1">How are you today?</Heading>
-          </View>
-
-          <Card className="mb-4 mt-4" style={{ backgroundColor: colors.brandLight, borderColor: 'transparent' }}>
-            <View className="flex-row items-center gap-2 mb-2">
-              <Text>💡</Text>
-              <BodyText className="font-semibold" style={{ color: colors.brand }}>Today's tip</BodyText>
-              {dailyTip.isPremium && !isPremium && (
-                <View className="px-2 py-0.5 rounded-full" style={{ backgroundColor: colors.brand }}>
-                  <Text className="text-xs text-white font-bold">PRO</Text>
+    <AnimatedScreen ambient={false}>
+      <AppHeader
+        title={firstName ? `Hello, ${firstName}` : 'Hello'}
+        subtitle="How are you today?"
+        large
+      />
+      <ScrollView showsVerticalScrollIndicator={false} style={{ backgroundColor: colors.background }}>
+        <AnimatedScreenBody className="pt-4">
+          <Card
+            className="mb-4"
+            enterDelay={80}
+            elevated
+            style={{ borderLeftWidth: 4, borderLeftColor: colors.accent }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+              <Text style={{ fontSize: 18 }}>💡</Text>
+              <Text style={[typography.bodySemibold, { color: colors.accent, flex: 1 }]}>
+                Today's tip
+              </Text>
+              {dailyTip.isPremium && !isPremium ? (
+                <View
+                  style={{
+                    paddingHorizontal: 8,
+                    paddingVertical: 3,
+                    borderRadius: radii.sm,
+                    backgroundColor: colors.accent,
+                  }}
+                >
+                  <Text style={[typography.tabLabel, { color: '#FFFFFF' }]}>PRIME</Text>
                 </View>
-              )}
+              ) : null}
             </View>
-            <BodyText className="font-semibold text-base mb-1" style={{ color: colors.text }}>{dailyTip.title}</BodyText>
-            <BodyText className="text-sm">{dailyTip.body}</BodyText>
+            <Text style={[typography.bodySemibold, { marginBottom: 6 }]}>{dailyTip.title}</Text>
+            <Text style={typography.caption}>{dailyTip.body}</Text>
           </Card>
 
-          <View className="flex-row gap-3 mb-6">
-            <Card className="flex-1">
-              <Text className="text-2xl mb-1">👶</Text>
-              <BodyText className="font-semibold text-sm" style={{ color: colors.text }}>Baby age</BodyText>
-              <BodyText muted className="text-xs">{age.label}</BodyText>
+          <View style={{ flexDirection: 'row', gap: 10, marginBottom: 20 }}>
+            <Card className="flex-1" enterDelay={150} elevated style={{ flex: 1 }}>
+              <Text style={{ fontSize: 28, marginBottom: 8 }}>👶</Text>
+              <Text style={typography.label}>Baby age</Text>
+              <Text style={[typography.bodySemibold, { marginTop: 2 }]}>{age.label}</Text>
             </Card>
-            <Card className="flex-1">
-              <Text className="text-2xl mb-1">🌱</Text>
-              <BodyText className="font-semibold text-sm" style={{ color: colors.text }}>Stage</BodyText>
-              <BodyText muted className="text-xs">{stage.replace('_', ' ')}</BodyText>
+            <Card className="flex-1" enterDelay={220} elevated style={{ flex: 1 }}>
+              <Text style={{ fontSize: 28, marginBottom: 8 }}>🌱</Text>
+              <Text style={typography.label}>Stage</Text>
+              <Text style={[typography.bodySemibold, { marginTop: 2, textTransform: 'capitalize' }]}>
+                {stage.replace('_', ' ')}
+              </Text>
             </Card>
           </View>
 
-          <BodyText className="font-semibold mb-3" style={{ color: colors.text }}>Quick actions</BodyText>
-          <View className="flex-row flex-wrap gap-3 mb-6">
-            {quickActions.map((action) => (
-              <Card key={action.label} className="w-[47%]" onPress={() => router.push(action.route as never)}>
-                <Text className="text-xl mb-2">{action.emoji}</Text>
-                <BodyText className="font-medium text-sm" style={{ color: colors.text }}>{action.label}</BodyText>
-              </Card>
-            ))}
+          <SectionHeader title="Quick actions" />
+          <View style={{ marginBottom: 24 }}>
+            <QuickActionGrid
+              actions={quickActions.map((action) => ({
+                ...action,
+                onPress: () => router.push(action.route as never),
+              }))}
+            />
           </View>
 
-          {!isPremium && (
-            <Card className="mb-8">
-              <BodyText className="font-semibold mb-1" style={{ color: colors.text }}>Unlock Premium</BodyText>
-              <BodyText muted className="text-sm mb-3">AI coach, advanced challenges, and personalized meal plans</BodyText>
-              <Button title="Try Premium" size="sm" onPress={() => router.push('/(app)/paywall')} />
+          {!isPremium ? (
+            <Card className="mb-8" enterDelay={400} muted elevated>
+              <Text style={[typography.h3, { marginBottom: 6 }]}>Unlock Premium</Text>
+              <Text style={[typography.caption, { marginBottom: 14 }]}>
+                AI coach, advanced challenges, and personalized meal plans
+              </Text>
+              <Button title="Try Premium — free trial" size="sm" onPress={() => router.push('/(app)/paywall')} />
             </Card>
-          )}
-        </ScreenContainer>
+          ) : null}
+        </AnimatedScreenBody>
       </ScrollView>
-    </SafeAreaView>
+    </AnimatedScreen>
   );
 }
