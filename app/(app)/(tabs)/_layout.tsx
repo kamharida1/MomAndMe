@@ -52,6 +52,7 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Home',
+          tabBarAccessibilityLabel: 'Home tab',
           tabBarIcon: ({ focused }) => <TabIcon name="index" focused={focused} />,
         }}
       />
@@ -59,6 +60,7 @@ export default function TabLayout() {
         name="child"
         options={{
           title: 'Baby',
+          tabBarAccessibilityLabel: 'Baby tab',
           tabBarIcon: ({ focused }) => <TabIcon name="child" focused={focused} />,
         }}
       />
@@ -66,6 +68,7 @@ export default function TabLayout() {
         name="health"
         options={{
           title: 'Health',
+          tabBarAccessibilityLabel: 'Health tab',
           tabBarIcon: ({ focused }) => <TabIcon name="health" focused={focused} />,
         }}
       />
@@ -73,6 +76,7 @@ export default function TabLayout() {
         name="coach"
         options={{
           title: 'Coach',
+          tabBarAccessibilityLabel: 'Coach tab',
           tabBarIcon: ({ focused }) => <TabIcon name="coach" focused={focused} />,
         }}
       />
@@ -80,6 +84,7 @@ export default function TabLayout() {
         name="community"
         options={{
           title: 'Community',
+          tabBarAccessibilityLabel: 'Community tab',
           tabBarIcon: ({ focused }) => <TabIcon name="community" focused={focused} />,
         }}
       />

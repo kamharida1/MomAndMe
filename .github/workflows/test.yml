@@ -1,0 +1,76 @@
+name: Test
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  unit-and-integration:
+    name: Unit · Integration · Navigation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit & integration tests
+        run: npm run test:ci
+
+      - name: Component & accessibility tests
+        run: npm run test:component
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          if-no-files-found: ignore
+
+  targeted-suites:
+    name: Targeted suites (parallel)
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        suite:
+          - navigation
+          - offline
+          - notifications
+          - subscription
+          - performance
+          - security
+          - production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run test:${{ matrix.suite }}
+
+  # Requires macOS runner + prebuilt app binary. Enable when EAS artifacts are wired.
+  e2e-ios:
+    name: E2E (Detox iOS)
+    if: false
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run test:e2e:ios

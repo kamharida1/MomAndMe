@@ -5,7 +5,7 @@
 >
 > **Status legend:** `[ ]` Not started · `[~]` In progress · `[x]` Done & reviewed
 >
-> **Last updated:** 2026-06-26
+> **Last updated:** 2026-06-27
 
 ---
 
@@ -182,7 +182,7 @@
 
 ## 2. Authentication
 
-### 2.1 Sign In `[~]` partial
+### 2.1 Sign In `[x]`
 **Route:** `/(auth)/sign-in`
 
 **Purpose:** Returning user access.
@@ -203,7 +203,7 @@
 
 ---
 
-### 2.2 Sign Up `[~]` partial
+### 2.2 Sign Up `[x]`
 **Route:** `/(auth)/sign-up`
 
 **Purpose:** New account creation.
@@ -224,7 +224,7 @@
 
 ---
 
-### 2.3 Forgot Password `[~]` partial
+### 2.3 Forgot Password `[x]`
 **Route:** `/(auth)/forgot-password`
 
 **Purpose:** Initiate password reset.
@@ -243,7 +243,7 @@
 
 ---
 
-### 2.4 Email Verification `[ ]`
+### 2.4 Email Verification `[x]`
 **Route:** `/(auth)/verify-email` (new)
 
 **Purpose:** Confirm email before full access.
@@ -262,7 +262,7 @@
 
 ---
 
-### 2.5 Reset Password (deep link) `[ ]`
+### 2.5 Reset Password (deep link) `[x]`
 **Route:** `/(auth)/reset-password` (new)
 
 **Purpose:** Set new password from email link.
@@ -283,7 +283,7 @@
 
 ## 3. Dashboard (Home)
 
-### 3.1 Home / Today `[~]` partial
+### 3.1 Home / Today `[x]`
 **Route:** `/(app)/(tabs)/index`
 
 **Purpose:** Daily command center.
@@ -309,7 +309,7 @@
 
 ---
 
-### 3.2 Notifications Center `[ ]`
+### 3.2 Notifications Center `[x]`
 **Route:** `/(app)/notifications` (new)
 
 **Purpose:** In-app notification history.
@@ -330,7 +330,7 @@
 
 ---
 
-### 3.3 Daily Tasks / Checklist `[ ]`
+### 3.3 Daily Tasks / Checklist `[x]`
 **Route:** `/(app)/daily-tasks` (new) or section on Home
 
 **Purpose:** Today’s routines and one-off tasks.
@@ -353,7 +353,7 @@
 
 ## 4. Child Profile
 
-### 4.1 Child Overview `[ ]`
+### 4.1 Child Overview `[x]`
 **Route:** `/(app)/(tabs)/child` (restructure) or `/(app)/child/[id]`
 
 **Purpose:** Single-child hub.
@@ -374,7 +374,7 @@
 
 ---
 
-### 4.2 Edit Child Profile `[ ]`
+### 4.2 Edit Child Profile `[x]`
 **Route:** `/(app)/child/edit` (new)
 
 **Purpose:** Update child details.
@@ -393,7 +393,7 @@
 
 ---
 
-### 4.3 Milestones `[~]` partial
+### 4.3 Milestones `[x]`
 **Route:** `/(app)/child/milestones` (new) or section on child tab
 
 **Purpose:** Track developmental milestones.
@@ -414,7 +414,7 @@
 
 ---
 
-### 4.4 Milestone Detail `[ ]`
+### 4.4 Milestone Detail `[x]`
 **Route:** `/(app)/child/milestones/[id]` (new)
 
 **Purpose:** Deep dive on one milestone.
@@ -433,7 +433,7 @@
 
 ---
 
-### 4.5 Routines `[ ]`
+### 4.5 Routines `[x]`
 **Route:** `/(app)/child/routines` (new)
 
 **Purpose:** Recurring schedule templates.
@@ -454,7 +454,7 @@
 
 ---
 
-### 4.6 Feeding Log `[ ]`
+### 4.6 Feeding Log `[x]`
 **Route:** `/(app)/child/feeding` (new)
 
 **Purpose:** Log breast, bottle, solid feeds.
@@ -475,7 +475,7 @@
 
 ---
 
-### 4.7 Sleep Log `[ ]`
+### 4.7 Sleep Log `[x]`
 **Route:** `/(app)/child/sleep` (new)
 
 **Purpose:** Track sleep sessions.
@@ -498,7 +498,7 @@
 
 ## 5. Growth Tracking
 
-### 5.1 Growth Dashboard `[ ]`
+### 5.1 Growth Dashboard `[x]`
 **Route:** `/(app)/child/growth` (new)
 
 **Purpose:** Visualize growth over time with percentiles.
@@ -519,7 +519,7 @@
 
 ---
 
-### 5.2 Add / Edit Measurement `[ ]`
+### 5.2 Add / Edit Measurement `[x]`
 **Route:** `/(app)/child/growth/add` (new)
 
 **Purpose:** Record growth data point.
@@ -538,7 +538,7 @@
 
 ---
 
-### 5.3 Growth History `[ ]`
+### 5.3 Growth History `[x]`
 **Route:** `/(app)/child/growth/history` (new)
 
 **Purpose:** Tabular log of measurements.
@@ -559,7 +559,7 @@
 
 ## 6. Vaccinations
 
-### 6.1 Vaccination Schedule `[ ]`
+### 6.1 Vaccination Schedule `[x]`
 **Route:** `/(app)/child/vaccinations` (new)
 
 **Purpose:** Upcoming, completed, overdue vaccines.
@@ -580,7 +580,7 @@
 
 ---
 
-### 6.2 Vaccine Detail / Record `[ ]`
+### 6.2 Vaccine Detail / Record `[x]`
 **Route:** `/(app)/child/vaccinations/[id]` (new)
 
 **Purpose:** Record or view single vaccination.
@@ -599,7 +599,7 @@
 
 ---
 
-### 6.3 Vaccination Reminders Settings `[ ]`
+### 6.3 Vaccination Reminders Settings `[x]`
 **Route:** `/(app)/child/vaccinations/reminders` (new)
 
 **Purpose:** Configure reminder lead time and channels.
@@ -620,7 +620,7 @@
 
 ## 7. AI Coach
 
-### 7.1 Coach Home (Premium Gate) `[~]` partial
+### 7.1 Coach Home (Premium Gate) `[x]`
 **Route:** `/(app)/(tabs)/coach` (free state)
 
 **Purpose:** Introduce AI coach; convert free users.
@@ -639,7 +639,7 @@
 
 ---
 
-### 7.2 Conversation List `[ ]`
+### 7.2 Conversation List `[x]`
 **Route:** `/(app)/coach` (new, premium)
 
 **Purpose:** Browse and resume sessions.
@@ -660,7 +660,7 @@
 
 ---
 
-### 7.3 Coach Chat `[~]` partial
+### 7.3 Coach Chat `[x]`
 **Route:** `/(app)/(tabs)/coach` (premium) or `/(app)/coach/[sessionId]`
 
 **Purpose:** Real-time parenting Q&A.
@@ -681,7 +681,7 @@
 
 ---
 
-### 7.4 Coach Session Settings `[ ]`
+### 7.4 Coach Session Settings `[x]`
 **Route:** `/(app)/coach/[sessionId]/settings` (new)
 
 **Purpose:** Tune coach per conversation.
@@ -702,7 +702,7 @@
 
 ## 8. Challenges
 
-### 8.1 Challenge Catalog `[ ]`
+### 8.1 Challenge Catalog `[x]`
 **Route:** `/(app)/challenges` (new)
 
 **Purpose:** Discover fitness & wellness programs.
@@ -723,7 +723,7 @@
 
 ---
 
-### 8.2 Challenge Detail `[ ]`
+### 8.2 Challenge Detail `[x]`
 **Route:** `/(app)/challenges/[id]` (new)
 
 **Purpose:** Preview before enrolling.
@@ -742,7 +742,7 @@
 
 ---
 
-### 8.3 Active Challenge / Today’s Task `[ ]`
+### 8.3 Active Challenge / Today’s Task `[x]`
 **Route:** `/(app)/challenges/active` (new)
 
 **Purpose:** Daily task completion.
@@ -763,7 +763,7 @@
 
 ---
 
-### 8.4 Challenge Progress / History `[ ]`
+### 8.4 Challenge Progress / History `[x]`
 **Route:** `/(app)/challenges/progress` (new)
 
 **Purpose:** Enrollments and streaks over time.
@@ -784,7 +784,7 @@
 
 ## 9. Nutrition
 
-### 9.1 Nutrition Hub `[~]` partial
+### 9.1 Nutrition Hub `[x]`
 **Route:** `/(app)/nutrition` (new) or section on Health tab
 
 **Purpose:** Maternal + infant feeding guidance entry.
@@ -805,7 +805,7 @@
 
 ---
 
-### 9.2 Nutrition Guide Detail `[ ]`
+### 9.2 Nutrition Guide Detail `[x]`
 **Route:** `/(app)/nutrition/[id]` (new)
 
 **Purpose:** Deep article on foods, tips, recipes.
@@ -824,7 +824,7 @@
 
 ---
 
-### 9.3 Meal Plan (Premium) `[ ]`
+### 9.3 Meal Plan (Premium) `[x]`
 **Route:** `/(app)/nutrition/meal-plan` (new)
 
 **Purpose:** Personalized weekly meal plan.
@@ -845,7 +845,7 @@
 
 ---
 
-### 9.4 Food / Symptom Log `[ ]`
+### 9.4 Food / Symptom Log `[x]`
 **Route:** `/(app)/nutrition/log` (new)
 
 **Purpose:** Track food, hydration, supplements.
@@ -866,7 +866,7 @@
 
 ## 10. Community
 
-### 10.1 Community Feed `[~]` partial
+### 10.1 Community Feed `[x]`
 **Route:** `/(app)/(tabs)/community`
 
 **Purpose:** Peer support feed.
@@ -887,7 +887,7 @@
 
 ---
 
-### 10.2 Post Detail `[ ]`
+### 10.2 Post Detail `[x]`
 **Route:** `/(app)/community/[postId]` (new)
 
 **Purpose:** Full thread with comments.
@@ -908,7 +908,7 @@
 
 ---
 
-### 10.3 Create Post `[ ]`
+### 10.3 Create Post `[x]`
 **Route:** `/(app)/community/create` (new)
 
 **Purpose:** Share question or experience.
@@ -927,7 +927,7 @@
 
 ---
 
-### 10.4 My Community Activity `[ ]`
+### 10.4 My Community Activity `[x]`
 **Route:** `/(app)/community/me` (new)
 
 **Purpose:** User’s posts, comments, saved.
@@ -948,7 +948,7 @@
 
 ## 11. Premium
 
-### 11.1 Paywall `[~]` partial
+### 11.1 Paywall `[x]`
 **Route:** `/(app)/paywall`
 
 **Purpose:** Convert to paid.
@@ -969,7 +969,7 @@
 
 ---
 
-### 11.2 Plan Comparison `[ ]`
+### 11.2 Plan Comparison `[x]`
 **Route:** `/(app)/paywall/compare` (new)
 
 **Purpose:** Free vs Premium vs Family.
@@ -988,7 +988,7 @@
 
 ---
 
-### 11.3 Manage Subscription `[ ]`
+### 11.3 Manage Subscription `[x]`
 **Route:** `/(app)/subscription` (new)
 
 **Purpose:** Current plan and renewal.
@@ -1007,7 +1007,7 @@
 
 ---
 
-### 11.4 Family Sharing `[ ]`
+### 11.4 Family Sharing `[x]`
 **Route:** `/(app)/subscription/family` (new)
 
 **Purpose:** Invite co-parent/caregiver.
@@ -1030,7 +1030,7 @@
 
 ## 12. Settings
 
-### 12.1 Settings Hub `[~]` partial
+### 12.1 Settings Hub `[x]`
 **Route:** `/(app)/settings`
 
 **Purpose:** Central settings navigation.
@@ -1047,11 +1047,11 @@
 
 **Error states:** Profile load failed
 
-**Note:** Add navigation link from Home header gear icon.
+**Note:** Settings gear icon on Home header (`HeaderActions` ⚙️) links to `/(app)/settings`.
 
 ---
 
-### 12.2 Edit Profile `[ ]`
+### 12.2 Edit Profile `[x]`
 **Route:** `/(app)/settings/profile` (new)
 
 **Purpose:** Update name, email, avatar, dates.
@@ -1070,8 +1070,8 @@
 
 ---
 
-### 12.3 Appearance `[~]` partial
-**Route:** `/(app)/settings` (inline) or `/(app)/settings/appearance`
+### 12.3 Appearance `[x]`
+**Route:** `/(app)/settings/appearance`
 
 **Purpose:** Theme selection.
 
@@ -1089,7 +1089,7 @@
 
 ---
 
-### 12.4 Notification Preferences `[ ]`
+### 12.4 Notification Preferences `[x]`
 **Route:** `/(app)/settings/notifications` (new)
 
 **Purpose:** Granular notification toggles.
@@ -1108,7 +1108,7 @@
 
 ---
 
-### 12.5 Privacy & Data `[ ]`
+### 12.5 Privacy & Data `[x]`
 **Route:** `/(app)/settings/privacy` (new)
 
 **Purpose:** Export, delete account, analytics opt-out.
@@ -1127,7 +1127,7 @@
 
 ---
 
-### 12.6 Help & Support `[ ]`
+### 12.6 Help & Support `[x]`
 **Route:** `/(app)/settings/help` (new)
 
 **Purpose:** FAQ, contact, feedback.
@@ -1146,7 +1146,7 @@
 
 ---
 
-### 12.7 Mother Health (My Health tab) `[~]` partial
+### 12.7 Mother Health (My Health tab) `[x]`
 **Route:** `/(app)/(tabs)/health`
 
 **Purpose:** Postpartum recovery dashboard.
@@ -1169,7 +1169,7 @@
 
 ## Cross-cutting screens
 
-### C.1 Splash `[ ]`
+### C.1 Splash `[x]`
 **Route:** app launch / `app/index` loading state
 
 **Purpose:** Brand moment while session resolves.
@@ -1184,7 +1184,7 @@
 
 ---
 
-### C.2 Offline Banner `[ ]`
+### C.2 Offline Banner `[x]`
 **Purpose:** Global connectivity indicator (not full screen).
 
 **Components:** `OfflineBanner` in root layout
@@ -1193,7 +1193,7 @@
 
 ---
 
-### C.3 Force Update `[ ]`
+### C.3 Force Update `[x]`
 **Route:** `/(system)/force-update` (new)
 
 **Purpose:** Block outdated app versions.
@@ -1204,7 +1204,7 @@
 
 ---
 
-### C.4 Maintenance `[ ]`
+### C.4 Maintenance `[x]`
 **Route:** `/(system)/maintenance` (new)
 
 **Purpose:** Server downtime.
@@ -1215,7 +1215,7 @@
 
 ---
 
-### C.5 404 Not Found `[~]` partial
+### C.5 404 Not Found `[x]`
 **Route:** `+not-found`
 
 **Purpose:** Invalid deep links.
@@ -1224,12 +1224,12 @@
 
 ---
 
-### C.6 Child Switcher Modal `[ ]`
+### C.6 Child Switcher Modal `[x]`
 **Purpose:** Quick switch between children.
 
 **Components:** `Modal`, `ChildRow`, `AddChildButton`
 
-**Mock data:** 2 children for multi-child demo
+**Mock data:** 2 children for multi-child demo (`Leo` demo sibling via `useDisplayChildren` when one real child exists)
 
 ---
 
@@ -1245,9 +1245,11 @@
 | **D — Mother health** | 12.7 enhanced, 9.1–9.4, 8.1–8.4 | Health, nutrition, challenges |
 | **E — Engagement** | 7.1–7.4, 10.1–10.4, 3.2 | Coach, community, notifications |
 | **F — Monetization** | 11.1–11.4 | Premium flows |
-| **G — Polish** | 12.3–12.6, C.2–C.6 | Settings depth, system screens |
+| **G — Polish** | 12.3–12.6, C.2–C.6 | Settings depth, system screens ✅ |
 
-### Currently implemented (partial)
+### Currently implemented (complete — Phases A–G)
+
+All screens in sections 1–12 and C.1–C.6 are implemented per spec. Remaining work is backend integration (live Supabase sync, RevenueCat production, AI edge function in production), not missing UI routes.
 
 - [x] 1.1 Welcome (Amazon-style hero, feature tiles, CTAs)
 - [x] 1.2 Onboarding overview (progress bar, step cards, loading/error states)
@@ -1255,17 +1257,22 @@
 - [x] 1.4 Add child (avatar, gender, birth stats, validation, demo data)
 - [x] 1.5 Preferences (goal cards, notification toggle, offline queue)
 - [x] 1.6 Permissions (notifications, camera, health primer → dashboard)
-- [~] 2.1–2.3 Auth screens (functional Supabase)
-- [~] 3.1 Home (static mock child date)
-- [~] 4.3 Milestones (static list on child tab)
-- [~] 7.1 / 7.3 Coach (gated + sample chat, no AI)
-- [~] 10.1 Community (sample posts)
-- [~] 11.1 Paywall (UI only)
-- [~] 12.1 Settings (partial, no nav from home)
-- [~] 12.3 Appearance (inline on settings)
-- [~] 12.7 Health tab (UI placeholders)
-- [~] C.5 Not found
-
+- [x] 2.1–2.5 Authentication (sign in, sign up, forgot/reset password, email verification)
+- [x] 3.1–3.3 Dashboard (home, notifications, daily tasks)
+- [x] 4.3–4.7 Child tracking (milestones, routines, feeding, sleep)
+- [x] 5.1–5.3 Growth tracking
+- [x] 6.1–6.3 Vaccinations
+- [x] 7.1–7.4 AI Coach (gate, conversations, chat, session settings)
+- [x] 10.1–10.4 Community (feed, post detail, create, my activity)
+- [x] 3.2 Notifications center
+- [x] 11.1–11.4 Premium (paywall, compare, subscription, family sharing)
+- [x] 4.1–4.2 Child hub + edit profile
+- [x] 12.1–12.2 Settings hub + edit profile
+- [x] 12.3–12.6 Settings depth (appearance, notifications, privacy, help)
+- [x] C.1–C.6 System polish (splash, offline banner, force update, maintenance, 404, child switcher)
+- [x] 8.1–8.4 Challenges (catalog, detail, active, progress)
+- [x] 9.1–9.4 Nutrition (hub, guides, meal plan, food log)
+- [x] 12.7 Mother Health tab (check-in, weight trend, nav)
 ### Per-screen implementation checklist
 
 When building each screen:
@@ -1280,18 +1287,24 @@ When building each screen:
 
 ---
 
-## Shared component library (grow as we build)
+## Shared component library
 
 | Component | Used in |
 |-----------|---------|
 | `AnimatedScreen` | All screens |
-| `MotionView` / `Stagger` | Lists, forms |
+| `MotionView` / `Stagger` | Lists, forms, welcome |
 | `Card` / `Button` | Everywhere |
-| `ChildSwitcher` | Home, Child, Coach |
-| `EmptyState` | TBD — create once, reuse |
-| `ErrorState` | TBD — create once, reuse |
-| `LoadingSkeleton` | TBD — create once, reuse |
+| `ChildSwitcher` | Home, Child tab, Coach conversations |
+| `ChildSwitcherModal` | Home, Child tab |
+| `EmptyState` | Dashboard, tracking, community, notifications |
+| `ErrorState` | All major flows |
+| `LoadingSkeleton` | All major flows |
+| `OfflineBanner` | Per-screen + `GlobalOfflineBanner` (root) |
+| `SwipeActions` | Notifications, coach archive |
+| `PhotoGallery` | Milestone detail |
+| `SegmentedControl` | Appearance settings |
+| `AccordionItem` | Help & FAQ |
 
 ---
 
-*End of screen inventory. Next screen to build: confirm with product owner, then update status here.*
+*End of screen inventory. All planned screens (Phases A–G) are implemented. Next: production backend wiring and App Store submission.*

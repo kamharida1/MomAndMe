@@ -11,9 +11,9 @@ type ScreenState = 'ready' | 'submitting';
 export function usePreferencesForm() {
   const { user } = useAuthStore();
   const storedGoals = useAppStore((s) => s.onboardingGoals);
-  const storedNotifications = useAppStore((s) => s.notificationsOptIn);
+  const notificationsOptIn = useAppStore((s) => s.notificationsOptIn);
+  const setNotificationsOptIn = useAppStore((s) => s.setNotificationsOptIn);
   const [selected, setSelected] = useState<string[]>(storedGoals);
-  const [notificationsOptIn, setNotificationsOptIn] = useState(storedNotifications);
   const [screenState, setScreenState] = useState<ScreenState>('ready');
   const [showEmptyHint, setShowEmptyHint] = useState(false);
 

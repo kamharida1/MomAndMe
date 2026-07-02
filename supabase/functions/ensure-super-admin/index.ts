@@ -3,10 +3,9 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers':
+    'authorization, x-client-info, apikey, content-type, x-bootstrap-secret',
 };
-
-const DEFAULT_SUPER_ADMIN_EMAIL = 'kamharida007@gmail.com';
 
 function json(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -24,18 +23,15 @@ async function applySuperAdminProfile(
   });
 
   if (error) {
-    await admin
-      .from('profiles')
-      .update({
-        is_super_admin: true,
-        onboarding_completed: true,
-        subscription_tier: 'family',
-        full_name: 'Super Admin',
-      })
-      .eq('id', userId);
+    throw new Error(error.message);
   }
 }
 
+/**
+ * Bootstrap-only endpoint. Not callable from the mobile app.
+ * Invoke from CI/deploy with header: x-bootstrap-secret: <BOOTSTRAP_SECRET>
+ * Credentials come from SUPER_ADMIN_EMAIL + SUPER_ADMIN_PASSWORD env vars only.
+ */
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -46,22 +42,18 @@ serve(async (req) => {
   }
 
   try {
-    const expectedEmail =
-      Deno.env.get('SUPER_ADMIN_EMAIL') ?? DEFAULT_SUPER_ADMIN_EMAIL;
-    const expectedPassword = Deno.env.get('SUPER_ADMIN_PASSWORD');
+    const bootstrapSecret = Deno.env.get('BOOTSTRAP_SECRET');
+    const providedSecret = req.headers.get('x-bootstrap-secret');
 
-    if (!expectedPassword) {
-      return json({ error: 'Super admin bootstrap is not configured' }, 503);
+    if (!bootstrapSecret || providedSecret !== bootstrapSecret) {
+      return json({ error: 'Forbidden' }, 403);
     }
 
-    const { email, password } = await req.json();
-    if (
-      typeof email !== 'string' ||
-      typeof password !== 'string' ||
-      email.toLowerCase() !== expectedEmail.toLowerCase() ||
-      password !== expectedPassword
-    ) {
-      return json({ error: 'Forbidden' }, 403);
+    const expectedEmail = Deno.env.get('SUPER_ADMIN_EMAIL');
+    const expectedPassword = Deno.env.get('SUPER_ADMIN_PASSWORD');
+
+    if (!expectedEmail || !expectedPassword) {
+      return json({ error: 'Super admin bootstrap is not configured' }, 503);
     }
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL');

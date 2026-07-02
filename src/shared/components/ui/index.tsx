@@ -38,9 +38,9 @@ export function Button({
   const scale = useSharedValue(1);
 
   const sizeStyles = {
-    sm: { paddingVertical: 8, paddingHorizontal: 14 },
-    md: { paddingVertical: 12, paddingHorizontal: 18 },
-    lg: { paddingVertical: 14, paddingHorizontal: 22 },
+    sm: { paddingVertical: 8, paddingHorizontal: 14, minHeight: 40 },
+    md: { paddingVertical: 12, paddingHorizontal: 18, minHeight: 44 },
+    lg: { paddingVertical: 14, paddingHorizontal: 22, minHeight: 48 },
   };
 
   const variantStyles: Record<string, ViewStyle> = {
@@ -128,6 +128,7 @@ interface CardProps {
   children: React.ReactNode;
   className?: string;
   onPress?: () => void;
+  accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
   enterDelay?: number;
   elevated?: boolean;
@@ -138,6 +139,7 @@ export function Card({
   children,
   className,
   onPress,
+  accessibilityLabel,
   style,
   enterDelay,
   elevated = false,
@@ -163,6 +165,7 @@ export function Card({
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={onPress ? accessibilityLabel ?? 'Open' : undefined}
       className={`p-4 ${className ?? ''}`}
       style={[
         cardStyle,
@@ -255,6 +258,7 @@ export function ScreenContainer({ children, className }: { children: React.React
 
 export { AppHeader, SectionHeader } from '@/shared/components/ui/AppHeader';
 export { TextField } from '@/shared/components/ui/TextField';
+export { SwipeActions } from '@/shared/components/ui/SwipeActions';
 export {
   FormLabel,
   SegmentedControl,
@@ -272,7 +276,7 @@ export {
 } from '@/shared/components/ui/onboarding';
 export { QuickActionGrid, FeatureHighlightRow } from '@/shared/components/ui/QuickActionGrid';
 export type { QuickActionItem, FeatureHighlight } from '@/shared/components/ui/QuickActionGrid';
-export { MotionView, Stagger, AnimatedScreen, AnimatedScreenBody, AmbientBackground, STAGGER_MS } from '@/shared/components/motion';
+export { MotionView, Stagger, AnimatedScreen, AnimatedScreenBody, ScreenScroll, AmbientBackground, STAGGER_MS } from '@/shared/components/motion';
 export {
   ProgressBar,
   StepCard,
@@ -280,3 +284,11 @@ export {
   ErrorState,
   EmptyState,
 } from '@/shared/components/ui/screen-states';
+export {
+  PasswordStrengthMeter,
+  Checkbox,
+  CountdownTimer,
+  SuccessIllustration,
+  DevBanner,
+  AuthErrorBanner,
+} from '@/shared/components/ui/auth';

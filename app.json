@@ -53,7 +53,8 @@
           "photosPermission": "Mama & Me uses your photo library to set your baby's profile picture.",
           "cameraPermission": "Mama & Me uses your camera to capture profile and milestone photos."
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true

@@ -11,16 +11,32 @@ import * as SplashScreen from 'expo-splash-screen';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { queryClient, asyncStoragePersister } from '@/core/lib/query-client';
 import { useAuthListener } from '@/features/auth/hooks/useAuth';
+import { useSubscriptionSync } from '@/features/subscription/hooks/useSubscriptionSync';
+import { useOfflineSync } from '@/core/hooks/useOfflineSync';
+import { useAppLifecycle } from '@/core/hooks/useAppLifecycle';
+import { usePushNotifications } from '@/features/notifications/hooks/usePushNotifications';
+import { usePushNotificationResponses } from '@/features/notifications/hooks/usePushNotificationResponses';
+import { useDeepLinks } from '@/core/hooks/useDeepLinks';
+import { NetworkStatusProvider } from '@/core/providers/NetworkStatusProvider';
+import { assertProductionConfig } from '@/core/config/validate-production';
+import { ErrorBoundary } from '@/core/components/ErrorBoundary';
 import { initAnalytics } from '@/core/lib/analytics';
 import { initErrorMonitoring } from '@/core/lib/error-monitoring';
 
 initErrorMonitoring();
 initAnalytics();
+assertProductionConfig();
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function AuthSync({ children }: { children: ReactNode }) {
   useAuthListener();
+  useSubscriptionSync();
+  useOfflineSync();
+  useAppLifecycle();
+  usePushNotifications();
+  usePushNotificationResponses();
+  useDeepLinks();
   return <>{children}</>;
 }
 
@@ -51,9 +67,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
       client={queryClient}
       persistOptions={{ persister: asyncStoragePersister }}
     >
-      <FontGate>
-        <AuthSync>{children}</AuthSync>
-      </FontGate>
+      <NetworkStatusProvider>
+        <FontGate>
+          <ErrorBoundary>
+            <AuthSync>{children}</AuthSync>
+          </ErrorBoundary>
+        </FontGate>
+      </NetworkStatusProvider>
     </PersistQueryClientProvider>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { View, KeyboardAvoidingView, ScrollView } from 'react-native';
 import { Link, router } from 'expo-router';
 import {
   AnimatedScreen,
@@ -11,29 +11,45 @@ import {
   STAGGER_MS,
   AppHeader,
   TextField,
+  DevBanner,
+  AuthErrorBanner,
 } from '@/shared/components/ui';
+import { getKeyboardAvoidingProps } from '@/core/layout/screen-layout';
 import { env } from '@/core/config';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { analyticsApi } from '@/features/coach/api/coach-api';
+import { DEMO_AUTH } from '@/features/auth/data/auth-demo';
+import { ensureNetwork, mapAuthError } from '@/features/auth/utils/auth-errors';
 
 export default function SignInScreen() {
   const { signIn } = useAuth();
-  const [email, setEmail] = useState(env.superAdminEmail);
+  const [email, setEmail] = useState(__DEV__ ? DEMO_AUTH.email : '');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<{ title: string; message: string; code?: string } | null>(null);
 
   const handleSignIn = async () => {
+    setError(null);
     if (!email || !password) {
-      Alert.alert('Missing fields', 'Please enter your email and password.');
+      setError({ title: 'Missing fields', message: 'Please enter your email and password.' });
       return;
     }
+
     setLoading(true);
     try {
-      await signIn({ email, password });
+      await ensureNetwork();
+      const data = await signIn({ email: email.trim(), password });
       analyticsApi.track('user_signed_in');
+
+      if (data.user && !data.user.email_confirmed_at) {
+        router.replace({ pathname: '/(auth)/verify-email' as never, params: { email: email.trim() } });
+        return;
+      }
+
       router.replace('/');
-    } catch (error) {
-      Alert.alert('Sign in failed', (error as Error).message);
+    } catch (err) {
+      const mapped = mapAuthError(err);
+      setError({ title: mapped.title, message: mapped.message, code: mapped.code });
     } finally {
       setLoading(false);
     }
@@ -43,7 +59,10 @@ export default function SignInScreen() {
     {
       label: 'Email',
       value: email,
-      onChangeText: setEmail,
+      onChangeText: (value: string) => {
+        setEmail(value);
+        setError(null);
+      },
       placeholder: 'you@example.com',
       keyboardType: 'email-address' as const,
       autoComplete: 'email' as const,
@@ -52,7 +71,10 @@ export default function SignInScreen() {
     {
       label: 'Password',
       value: password,
-      onChangeText: setPassword,
+      onChangeText: (value: string) => {
+        setPassword(value);
+        setError(null);
+      },
       placeholder: 'Your password',
       autoComplete: 'password' as const,
       secure: true,
@@ -62,18 +84,40 @@ export default function SignInScreen() {
   return (
     <AnimatedScreen ambient={false}>
       <AppHeader title="Sign in" subtitle="Welcome back to Mama & Me" />
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        className="flex-1"
-      >
+      <KeyboardAvoidingView {...getKeyboardAvoidingProps()} className="flex-1">
         <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <AnimatedScreenBody className="pt-6">
+            {__DEV__ && env.appEnv === 'development' ? (
+              <MotionView delay={0} variant="fadeDown">
+                <DevBanner
+                  message={`Demo: ${DEMO_AUTH.email}. ${DEMO_AUTH.hint}`}
+                />
+              </MotionView>
+            ) : null}
+
             <MotionView delay={0} variant="fadeDown" className="mb-6">
               <Heading size="h2" className="mb-2">
                 Sign in to your account
               </Heading>
               <BodyText muted>Enter your email and password to continue.</BodyText>
             </MotionView>
+
+            {error ? (
+              <AuthErrorBanner
+                title={error.title}
+                message={error.message}
+                actionLabel={error.code === 'email_not_confirmed' ? 'Verify email' : undefined}
+                onAction={
+                  error.code === 'email_not_confirmed'
+                    ? () =>
+                        router.push({
+                          pathname: '/(auth)/verify-email' as never,
+                          params: { email: email.trim() },
+                        })
+                    : undefined
+                }
+              />
+            ) : null}
 
             <View className="gap-4">
               {fields.map((field, index) => (

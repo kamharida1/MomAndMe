@@ -1,15 +1,17 @@
-import { View, Text, type ViewProps } from 'react-native';
+import { View, Text, Pressable, type ViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
 import { useTheme } from '@/core/hooks/useTheme';
 
 interface AppHeaderProps extends ViewProps {
   title?: string;
   subtitle?: string;
   large?: boolean;
+  showBack?: boolean;
 }
 
 /** Amazon-style dark top bar */
-export function AppHeader({ title, subtitle, large, style, ...props }: AppHeaderProps) {
+export function AppHeader({ title, subtitle, large, showBack, style, ...props }: AppHeaderProps) {
   const insets = useSafeAreaInsets();
   const { colors, typography } = useTheme();
 
@@ -26,6 +28,17 @@ export function AppHeader({ title, subtitle, large, style, ...props }: AppHeader
       ]}
       {...props}
     >
+      {showBack ? (
+        <Pressable
+          onPress={() => router.back()}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+          style={{ marginBottom: 8, alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}
+        >
+          <Text style={[typography.link, { color: colors.textInverse }]}>← Back</Text>
+        </Pressable>
+      ) : null}
       {title ? (
         <Text
           style={[
@@ -33,13 +46,14 @@ export function AppHeader({ title, subtitle, large, style, ...props }: AppHeader
             { color: colors.textInverse },
           ]}
           numberOfLines={2}
+          accessibilityRole="header"
         >
           {title}
         </Text>
       ) : null}
       {subtitle ? (
         <Text
-          style={[typography.caption, { color: '#CCCCCC', marginTop: 4 }]}
+          style={[typography.caption, { color: colors.headerSubtitle, marginTop: 4 }]}
           numberOfLines={1}
         >
           {subtitle}
@@ -62,13 +76,15 @@ export function SectionHeader({ title, action, onAction }: SectionHeaderProps) {
     <View className="flex-row items-center justify-between mb-3">
       <Text style={[typography.h3, { color: colors.text }]}>{title}</Text>
       {action && onAction ? (
-        <Text
+        <Pressable
           onPress={onAction}
-          style={[typography.link, { fontSize: 14 }]}
           accessibilityRole="button"
+          accessibilityLabel={action}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          style={{ minHeight: 44, justifyContent: 'center' }}
         >
-          {action}
-        </Text>
+          <Text style={[typography.link, { fontSize: 14 }]}>{action}</Text>
+        </Pressable>
       ) : null}
     </View>
   );

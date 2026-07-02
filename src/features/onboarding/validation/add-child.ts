@@ -1,5 +1,6 @@
 import { isFuture, isValid, parseISO } from 'date-fns';
 import type { AddChildForm } from '@/features/onboarding/types/add-child';
+import { sanitizeName, validatePersonName } from '@/shared/utils/input-safety';
 
 export type AddChildFieldErrors = Partial<Record<keyof AddChildForm, string>>;
 
@@ -8,8 +9,9 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 export function validateAddChildForm(form: AddChildForm): AddChildFieldErrors {
   const errors: AddChildFieldErrors = {};
 
-  if (!form.name.trim()) {
-    errors.name = "Please enter your baby's name.";
+  const nameError = validatePersonName(form.name);
+  if (nameError) {
+    errors.name = nameError;
   }
 
   if (!form.birthDate.trim()) {

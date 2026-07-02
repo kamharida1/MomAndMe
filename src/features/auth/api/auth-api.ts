@@ -1,7 +1,34 @@
 import { supabase } from '@/core/lib/supabase';
-import { isSuperAdminEmail } from '@/core/config/super-admin';
 import { useSubscriptionStore } from '@/core/stores';
+import { pushApi } from '@/features/notifications/api/push-api';
 import type { Profile } from '@/core/types/database';
+import { getAuthRedirectUrl } from '@/features/auth/utils/auth-linking';
+import { buildUserPreferencesMetadata } from '@/features/onboarding/lib/user-preferences';
+
+export const PROFILE_USER_UPDATABLE_FIELDS = [
+  'full_name',
+  'avatar_url',
+  'due_date',
+  'delivery_date',
+  'timezone',
+  'locale',
+] as const;
+
+export type ProfileUserUpdate = Partial<
+  Pick<Profile, (typeof PROFILE_USER_UPDATABLE_FIELDS)[number]>
+>;
+
+function pickProfileUserUpdates(updates: ProfileUserUpdate): ProfileUserUpdate {
+  const picked: ProfileUserUpdate = {};
+
+  for (const key of PROFILE_USER_UPDATABLE_FIELDS) {
+    if (key in updates && updates[key] !== undefined) {
+      picked[key] = updates[key] as never;
+    }
+  }
+
+  return picked;
+}
 
 export interface SignUpInput {
   email: string;
@@ -21,20 +48,6 @@ function applySuperAdminSubscription(profile: Profile | null) {
     tier: 'family',
     expirationDate: null,
   });
-}
-
-async function ensureSuperAdminAccount(email: string, password: string) {
-  const { data, error } = await supabase.functions.invoke('ensure-super-admin', {
-    body: { email, password },
-  });
-
-  if (error) {
-    throw error;
-  }
-
-  if (data && typeof data === 'object' && 'error' in data && data.error) {
-    throw new Error(String(data.error));
-  }
 }
 
 async function fetchProfile(userId: string): Promise<Profile | null> {
@@ -59,30 +72,8 @@ async function signInWithPassword({ email, password }: SignInInput) {
   return data;
 }
 
-async function signInWithSuperAdminFallback({ email, password }: SignInInput) {
-  try {
-    return await signInWithPassword({ email, password });
-  } catch (error) {
-    if (!isSuperAdminEmail(email)) {
-      throw error;
-    }
-
-    await ensureSuperAdminAccount(email, password);
-    return await signInWithPassword({ email, password });
-  }
-}
-
 export const authApi = {
   async signUp({ email, password, fullName }: SignUpInput) {
-    if (isSuperAdminEmail(email)) {
-      await ensureSuperAdminAccount(email, password);
-      const data = await signInWithPassword({ email, password });
-      if (data.user) {
-        await loadProfile(data.user.id);
-      }
-      return data;
-    }
-
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -95,7 +86,7 @@ export const authApi = {
   },
 
   async signIn(input: SignInInput) {
-    const data = await signInWithSuperAdminFallback(input);
+    const data = await signInWithPassword(input);
     if (data.user) {
       await loadProfile(data.user.id);
     }
@@ -103,14 +94,48 @@ export const authApi = {
   },
 
   async signOut() {
+    const userId = (await supabase.auth.getUser()).data.user?.id;
     const { error } = await supabase.auth.signOut();
     if (error) throw error;
+    if (userId) {
+      await pushApi.unregisterPushTokens(userId).catch(() => undefined);
+    }
     useSubscriptionStore.getState().reset();
   },
 
   async resetPassword(email: string) {
-    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: getAuthRedirectUrl('reset-password'),
+    });
     if (error) throw error;
+  },
+
+  async resendVerificationEmail(email: string) {
+    const { error } = await supabase.auth.resend({
+      type: 'signup',
+      email,
+    });
+    if (error) throw error;
+  },
+
+  async updatePassword(password: string) {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+  },
+
+  async refreshSession() {
+    const { data, error } = await supabase.auth.refreshSession();
+    if (error) throw error;
+    return data.session;
+  },
+
+  async setSessionFromTokens(accessToken: string, refreshToken: string) {
+    const { data, error } = await supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken,
+    });
+    if (error) throw error;
+    return data;
   },
 
   async getSession() {
@@ -123,13 +148,51 @@ export const authApi = {
     return fetchProfile(userId);
   },
 
-  async updateProfile(userId: string, updates: Partial<Profile>) {
+  async updateProfile(userId: string, updates: ProfileUserUpdate) {
+    const session = await supabase.auth.getSession();
+    if (session.data.session?.user?.id !== userId) {
+      throw new Error('Cannot update another user profile');
+    }
+
+    const safeUpdates = pickProfileUserUpdates(updates);
+    if (Object.keys(safeUpdates).length === 0) {
+      throw new Error('No valid profile fields to update');
+    }
+
     const { data, error } = await supabase
       .from('profiles')
-      .update({ ...updates, updated_at: new Date().toISOString() })
+      .update({ ...safeUpdates, updated_at: new Date().toISOString() })
       .eq('id', userId)
       .select()
       .single();
+    if (error) throw error;
+    const profile = data as Profile;
+    applySuperAdminSubscription(profile);
+    return profile;
+  },
+
+  async saveUserPreferences(
+    userId: string,
+    preferences: { goals: string[]; notificationsOptIn: boolean }
+  ) {
+    const session = await supabase.auth.getSession();
+    if (session.data.session?.user?.id !== userId) {
+      throw new Error('Cannot update preferences for another user');
+    }
+
+    const { error } = await supabase.auth.updateUser({
+      data: buildUserPreferencesMetadata(preferences.goals, preferences.notificationsOptIn),
+    });
+    if (error) throw error;
+  },
+
+  async completeOnboarding(userId: string) {
+    const session = await supabase.auth.getSession();
+    if (session.data.session?.user?.id !== userId) {
+      throw new Error('Cannot complete onboarding for another user');
+    }
+
+    const { data, error } = await supabase.rpc('complete_user_onboarding');
     if (error) throw error;
     const profile = data as Profile;
     applySuperAdminSubscription(profile);

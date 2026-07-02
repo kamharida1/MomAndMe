@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { View, Dimensions } from 'react-native';
+import { View, ScrollView, RefreshControl, Dimensions } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import Animated, {
   Easing,
@@ -15,8 +15,18 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useTheme } from '@/core/hooks/useTheme';
+import { TAB_SCREEN_BOTTOM_CLASS } from '@/core/layout/screen-layout';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+
+type ScreenBodyVariant = 'default' | 'tab' | 'flush' | 'centered';
+
+const BODY_PADDING: Record<ScreenBodyVariant, string> = {
+  default: 'pt-4 pb-8',
+  tab: `pt-4 ${TAB_SCREEN_BOTTOM_CLASS}`,
+  flush: '',
+  centered: 'justify-center py-12',
+};
 
 export const STAGGER_MS = 70;
 
@@ -225,6 +235,47 @@ export function AnimatedScreen({
   );
 }
 
-export function AnimatedScreenBody({ children, className }: { children: ReactNode; className?: string }) {
-  return <View className={`flex-1 px-4 ${className ?? ''}`}>{children}</View>;
+export function AnimatedScreenBody({
+  children,
+  className,
+  variant = 'default',
+}: {
+  children: ReactNode;
+  className?: string;
+  variant?: ScreenBodyVariant;
+}) {
+  const padding = BODY_PADDING[variant];
+  return <View className={`flex-1 px-4 ${padding} ${className ?? ''}`}>{children}</View>;
+}
+
+export function ScreenScroll({
+  children,
+  refreshing,
+  onRefresh,
+}: {
+  children: ReactNode;
+  refreshing?: boolean;
+  onRefresh?: () => void;
+}) {
+  const { colors } = useTheme();
+
+  return (
+    <ScrollView
+      style={{ backgroundColor: colors.background }}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ flexGrow: 1 }}
+      refreshControl={
+        onRefresh ? (
+          <RefreshControl
+            refreshing={!!refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.accent}
+          />
+        ) : undefined
+      }
+    >
+      {children}
+    </ScrollView>
+  );
 }

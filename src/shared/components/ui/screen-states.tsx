@@ -11,7 +11,13 @@ export function LoadingSkeleton({ message = 'Loading...' }: LoadingSkeletonProps
   const { colors, typography } = useTheme();
 
   return (
-    <Animated.View entering={FadeIn.duration(250)} className="flex-1 items-center justify-center px-8">
+    <Animated.View
+      entering={FadeIn.duration(250)}
+      className="flex-1 items-center justify-center px-8"
+      accessibilityRole="progressbar"
+      accessibilityLabel={message}
+      accessibilityLiveRegion="polite"
+    >
       <ActivityIndicator size="large" color={colors.accent} />
       <Text style={[typography.bodyMedium, { color: colors.textSecondary, marginTop: 16 }]}>
         {message}

@@ -3,6 +3,8 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import type { Session, User } from '@supabase/supabase-js';
 import type { Profile, Child } from '@/core/types/database';
+import { RESOURCE_LIMITS } from '@/core/limits';
+import { trimOldest } from '@/shared/utils/bounded-collection';
 
 const zustandStorage = createJSONStorage(() => AsyncStorage);
 
@@ -46,9 +48,7 @@ export const useAuthStore = create<AuthState>()(
     {
       name: 'mama-me-auth',
       storage: zustandStorage,
-      partialize: (state) => ({
-        profile: state.profile,
-      }),
+      partialize: () => ({}),
     }
   )
 );
@@ -135,6 +135,7 @@ interface OfflineState {
   lastSyncAt: string | null;
   enqueue: (item: Omit<OfflineQueueItem, 'id' | 'createdAt' | 'retries'>) => void;
   dequeue: (id: string) => void;
+  incrementRetries: (id: string) => void;
   setLastSync: (date: string) => void;
   clearQueue: () => void;
 }
@@ -144,19 +145,23 @@ export const useOfflineStore = create<OfflineState>()(
     (set, get) => ({
       queue: [],
       lastSyncAt: null,
-      enqueue: (item) =>
-        set({
-          queue: [
-            ...get().queue,
-            {
-              ...item,
-              id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-              createdAt: new Date().toISOString(),
-              retries: 0,
-            },
-          ],
-        }),
+      enqueue: (item) => {
+        const next = [
+          ...get().queue,
+          {
+            ...item,
+            id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+            createdAt: new Date().toISOString(),
+            retries: 0,
+          },
+        ];
+        set({ queue: trimOldest(next, RESOURCE_LIMITS.OFFLINE_QUEUE_MAX) });
+      },
       dequeue: (id) => set({ queue: get().queue.filter((q) => q.id !== id) }),
+      incrementRetries: (id) =>
+        set({
+          queue: get().queue.map((q) => (q.id === id ? { ...q, retries: q.retries + 1 } : q)),
+        }),
       setLastSync: (lastSyncAt) => set({ lastSyncAt }),
       clearQueue: () => set({ queue: [] }),
     }),

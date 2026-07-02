@@ -1,45 +1,122 @@
-import { useState } from 'react';
-import { ScrollView, View, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Alert } from 'react-native';
+import { router } from 'expo-router';
 import {
   AnimatedScreen,
   AnimatedScreenBody,
-  Heading,
-  BodyText,
-  Card,
-  Button,
-  MotionView,
-  STAGGER_MS,
   AppHeader,
+  BodyText,
+  Button,
+  ErrorState,
+  Heading,
+  LoadingSkeleton,
+  MotionView,
 } from '@/shared/components/ui';
-import { useTheme } from '@/core/hooks/useTheme';
-import { usePremiumGate } from '@/features/subscription/api/subscription-api';
-import { router } from 'expo-router';
-
-const SAMPLE_MESSAGES: CoachMessage[] = [
-  { role: 'assistant', content: "Hi! I'm your Mama & Me parenting coach. Ask me anything about your baby's development, feeding, sleep, or your own postpartum recovery. How can I help today?" },
-];
-
-type CoachMessage = { role: 'user' | 'assistant'; content: string };
+import { subscriptionApi } from '@/features/subscription/api/subscription-api';
+import { SAMPLE_QUESTIONS } from '@/features/coach/data/coach-mock';
+import {
+  CoachFeatureList,
+  DailyBriefingCard,
+  SampleQuestionChips,
+} from '@/features/coach/components/coach-components';
+import { useCoachDailyBriefing } from '@/features/coach/hooks/useCoachReply';
+import { useActiveChild } from '@/features/child/hooks/useActiveChild';
+import { useCoachStore } from '@/features/coach/stores/coach-store';
+import { useCoachSessions } from '@/features/coach/hooks/useCoachSessions';
+import { useSubscriptionStore } from '@/core/stores';
 
 export default function CoachScreen() {
-  const { colors, typography, radii } = useTheme();
-  const { isPremium } = usePremiumGate();
-  const [message, setMessage] = useState('');
-  const [messages, setMessages] = useState(SAMPLE_MESSAGES);
+  const { isPremium, isLoading } = useSubscriptionStore();
+  const { seedIfEmpty } = useCoachStore();
+  const { useRemote, createSession } = useCoachSessions();
+  const [entitlementError, setEntitlementError] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [starting, setStarting] = useState(false);
+  const activeChild = useActiveChild();
+  const { briefing, loading: briefingLoading, refresh: refreshBriefing } = useCoachDailyBriefing(
+    activeChild?.id
+  );
+
+  useEffect(() => {
+    const check = async () => {
+      setChecking(true);
+      setEntitlementError(false);
+      try {
+        await subscriptionApi.getCustomerInfo();
+      } catch {
+        setEntitlementError(true);
+      } finally {
+        setChecking(false);
+      }
+    };
+    void check();
+  }, []);
+
+  useEffect(() => {
+    if (!isPremium || useRemote) return;
+    seedIfEmpty();
+  }, [isPremium, seedIfEmpty, useRemote]);
+
+  if (checking || isLoading) {
+    return (
+      <AnimatedScreen ambient={false}>
+        <AppHeader title="AI Coach" large />
+        <LoadingSkeleton message="Checking subscription…" />
+      </AnimatedScreen>
+    );
+  }
+
+  if (entitlementError) {
+    return (
+      <AnimatedScreen ambient={false}>
+        <AppHeader title="AI Coach" large />
+        <ErrorState
+          title="Subscription check failed"
+          message="We couldn't verify your plan. Check your connection and try again."
+          actionLabel="Retry"
+          onAction={() => {
+            setChecking(true);
+            void subscriptionApi
+              .getCustomerInfo()
+              .then(() => setEntitlementError(false))
+              .catch(() => setEntitlementError(true))
+              .finally(() => setChecking(false));
+          }}
+        />
+      </AnimatedScreen>
+    );
+  }
 
   if (!isPremium) {
     return (
-      <AnimatedScreen>
-        <AnimatedScreenBody className="justify-center items-center">
+      <AnimatedScreen ambient={false}>
+        <AppHeader title="AI Coach" subtitle="Personalized parenting guidance" large />
+        <AnimatedScreenBody variant="tab">
           <MotionView delay={0} variant="zoomIn">
-            <Heading className="text-center mb-3">AI Parenting Coach</Heading>
+            <Heading className="text-center mb-3">Your AI parenting coach</Heading>
           </MotionView>
-          <MotionView delay={120} variant="fadeIn">
-            <BodyText muted className="text-center mb-8 px-4">
-              Get personalized, evidence-based parenting guidance powered by AI. Available with Premium.
+          <MotionView delay={80} variant="fadeIn">
+            <BodyText muted className="text-center mb-6 px-2">
+              Get evidence-based answers about sleep, feeding, development, and postpartum recovery — anytime.
             </BodyText>
           </MotionView>
-          <Button title="Unlock Premium" enterDelay={240} onPress={() => router.push('/(app)/paywall')} />
+
+          <CoachFeatureList />
+
+          <BodyText semibold className="mb-3">Try asking</BodyText>
+          <SampleQuestionChips
+            questions={SAMPLE_QUESTIONS}
+            onSelect={() => router.push('/(app)/paywall')}
+          />
+
+          <Button title="Unlock Premium" fullWidth onPress={() => router.push('/(app)/paywall')} />
+          <Button
+            title="Preview sample questions"
+            variant="outline"
+            fullWidth
+            className="mt-3"
+            onPress={() => router.push('/(app)/paywall')}
+          />
         </AnimatedScreenBody>
       </AnimatedScreen>
     );
@@ -47,55 +124,40 @@ export default function CoachScreen() {
 
   return (
     <AnimatedScreen ambient={false}>
-      <AppHeader title="AI Coach" subtitle="Personalized parenting guidance" />
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <AnimatedScreenBody className="flex-1 pt-2">
-          <ScrollView className="flex-1 mb-4" showsVerticalScrollIndicator={false}>
-            {messages.map((msg, i) => (
-              <View
-                key={i}
-                className={`mb-3 max-w-[85%] ${msg.role === 'user' ? 'self-end' : 'self-start'}`}
-              >
-                <Card
-                  enterDelay={100 + i * STAGGER_MS}
-                  elevated
-                  style={{
-                    backgroundColor: msg.role === 'user' ? colors.cta : colors.surface,
-                    borderColor: msg.role === 'user' ? colors.accentDark : colors.border,
-                  }}
-                >
-                  <BodyText style={{ color: msg.role === 'user' ? colors.ctaText : colors.text }}>
-                    {msg.content}
-                  </BodyText>
-                </Card>
-              </View>
-            ))}
-          </ScrollView>
-          <MotionView delay={300} className="flex-row gap-2 pb-4">
-            <TextInput
-              value={message}
-              onChangeText={setMessage}
-              placeholder="Ask about feeding, sleep, development..."
-              placeholderTextColor={colors.textMuted}
-              accessibilityLabel="Message to AI coach"
-              className="flex-1 px-4 py-3 border"
-              style={{
-                ...typography.body,
-                backgroundColor: colors.surface,
-                borderColor: colors.borderStrong,
-                borderRadius: radii.md,
-                borderWidth: 1,
-                color: colors.text,
-              }}
-            />
-            <Button title="Send" size="sm" onPress={() => {
-              if (!message.trim()) return;
-              setMessages((prev) => [...prev, { role: 'user', content: message }]);
-              setMessage('');
-            }} />
-          </MotionView>
-        </AnimatedScreenBody>
-      </KeyboardAvoidingView>
+      <AppHeader title="AI Coach" subtitle="Premium coaching" large />
+      <AnimatedScreenBody variant="tab">
+        <DailyBriefingCard
+          tip={briefing?.tip}
+          encouragement={briefing?.encouragement}
+          loading={briefingLoading}
+          onRefresh={useRemote ? refreshBriefing : undefined}
+        />
+        <BodyText muted className="mb-6">
+          Resume a conversation or start a new topic with your parenting coach.
+        </BodyText>
+        <Button
+          title="Open conversations"
+          fullWidth
+          className="mb-3"
+          onPress={() => router.push('/(app)/coach' as never)}
+        />
+        <Button
+          title="Start new chat"
+          variant="secondary"
+          fullWidth
+          loading={starting}
+          onPress={() => {
+            if (starting) return;
+            setStarting(true);
+            void createSession('New conversation')
+              .then((id) => {
+                router.push({ pathname: '/(app)/coach/[sessionId]' as never, params: { sessionId: id } });
+              })
+              .catch(() => Alert.alert('Could not start chat', 'Please try again.'))
+              .finally(() => setStarting(false));
+          }}
+        />
+      </AnimatedScreenBody>
     </AnimatedScreen>
   );
 }

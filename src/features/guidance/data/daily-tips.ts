@@ -73,6 +73,7 @@ export function getDailyTip(lifeStage: LifeTip['lifeStage'], dayOfYear: number):
   const relevant = DAILY_TIPS.filter(
     (t) => t.lifeStage === lifeStage || t.lifeStage === 'all'
   );
+  if (relevant.length === 0) return DAILY_TIPS[0];
   return relevant[dayOfYear % relevant.length] ?? DAILY_TIPS[0];
 }
 

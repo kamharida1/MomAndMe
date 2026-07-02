@@ -22,6 +22,7 @@ export function useTheme() {
     textSecondary: isDark ? d.inkSecondary : palette.inkSecondary,
     textMuted: isDark ? d.inkMuted : palette.inkMuted,
     textInverse: palette.inkInverse,
+    headerSubtitle: isDark ? d.inkMuted : '#CCCCCC',
 
     header: isDark ? d.header : palette.header,
     headerElevated: isDark ? d.headerElevated : palette.headerElevated,

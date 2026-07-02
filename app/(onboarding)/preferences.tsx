@@ -1,5 +1,6 @@
 import { ScrollView, View } from 'react-native';
 import { useTheme } from '@/core/hooks/useTheme';
+import { useNetworkStatus } from '@/core/hooks/useNetworkStatus';
 import {
   AnimatedScreen,
   AnimatedScreenBody,
@@ -17,9 +18,11 @@ import {
   ONBOARDING_TOTAL_STEPS,
 } from '@/features/onboarding/data/onboarding-overview';
 import { usePreferencesForm } from '@/features/onboarding/hooks/usePreferencesForm';
+import { OfflineBanner } from '@/features/dashboard/components/dashboard-components';
 
 export default function PreferencesScreen() {
   const { colors } = useTheme();
+  const { isOffline } = useNetworkStatus();
   const {
     goals,
     selected,
@@ -36,6 +39,10 @@ export default function PreferencesScreen() {
       <AppHeader title="Your priorities" subtitle="Step 4 — personalize your feed" />
       <ScrollView showsVerticalScrollIndicator={false}>
         <AnimatedScreenBody className="pt-4 pb-4">
+          {isOffline ? (
+            <OfflineBanner message="Offline — preferences will be saved locally and sync later." />
+          ) : null}
+
           <ProgressBar
             currentStep={4}
             totalSteps={ONBOARDING_TOTAL_STEPS}

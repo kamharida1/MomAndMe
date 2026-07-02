@@ -26,13 +26,18 @@ loadEnv(resolve(process.cwd(), '.env'));
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const email = process.env.SUPER_ADMIN_EMAIL ?? 'kamharida007@gmail.com';
+const email = process.env.SUPER_ADMIN_EMAIL;
 const password = process.env.SUPER_ADMIN_PASSWORD;
 
 if (!supabaseUrl || !serviceRoleKey) {
   console.error(
     'Missing EXPO_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env'
   );
+  process.exit(1);
+}
+
+if (!email) {
+  console.error('Missing SUPER_ADMIN_EMAIL in .env');
   process.exit(1);
 }
 

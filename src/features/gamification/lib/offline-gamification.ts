@@ -1,0 +1,97 @@
+import type { GamificationDashboard, PeriodChallenge } from '@/features/gamification/types';
+
+const DAILY: PeriodChallenge[] = [
+  {
+    id: 'offline-hydration',
+    slug: 'daily-hydration',
+    title: 'Hydration Hero',
+    description: 'Drink 8 glasses of water today.',
+    category: 'hydration',
+    metric: 'water_intake',
+    target_value: 8,
+    target_unit: 'glasses',
+    xp_reward: 20,
+    points_reward: 10,
+    current_value: 0,
+    is_completed: false,
+  },
+  {
+    id: 'offline-walking',
+    slug: 'daily-walking',
+    title: 'Mindful Steps',
+    description: 'Take a 30-minute walk.',
+    category: 'walking',
+    metric: 'walking',
+    target_value: 30,
+    target_unit: 'minutes',
+    xp_reward: 25,
+    points_reward: 12,
+    current_value: 0,
+    is_completed: false,
+  },
+  {
+    id: 'offline-reading',
+    slug: 'daily-read-aloud',
+    title: 'Story Time',
+    description: 'Read aloud for 15 minutes.',
+    category: 'reading',
+    metric: 'reading',
+    target_value: 15,
+    target_unit: 'minutes',
+    xp_reward: 30,
+    points_reward: 15,
+    current_value: 0,
+    is_completed: false,
+  },
+  {
+    id: 'offline-bonding',
+    slug: 'daily-family-bond',
+    title: 'Connection Moment',
+    description: '20 minutes of undistracted bonding.',
+    category: 'family_bonding',
+    metric: 'family_bonding',
+    target_value: 20,
+    target_unit: 'minutes',
+    xp_reward: 30,
+    points_reward: 15,
+    current_value: 0,
+    is_completed: false,
+  },
+];
+
+const WEEKLY: PeriodChallenge[] = [
+  {
+    id: 'offline-weight',
+    slug: 'weekly-weight-wellness',
+    title: 'Steady Progress',
+    description: 'Log your weight 3 times this week.',
+    category: 'weight_management',
+    metric: 'weight_loss',
+    target_value: 3,
+    target_unit: 'logs',
+    xp_reward: 75,
+    points_reward: 40,
+    current_value: 0,
+    is_completed: false,
+  },
+];
+
+export function buildOfflineDashboard(): GamificationDashboard {
+  return {
+    profile: {
+      total_xp: 0,
+      spendable_points: 0,
+      level: 1,
+      level_title: 'New Beginning',
+      level_icon: '🌱',
+      xp_for_next: 100,
+      global_streak: 0,
+      global_best_streak: 0,
+    },
+    daily_challenges: DAILY,
+    weekly_challenges: WEEKLY,
+    badges: [],
+    rewards: [],
+    streaks: [],
+  };
+}

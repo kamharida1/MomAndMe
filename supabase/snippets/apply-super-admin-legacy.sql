@@ -17,7 +17,20 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
 AS $$
+DECLARE
+  v_role TEXT := NULLIF(current_setting('request.jwt.claim.role', TRUE), '');
+  v_trusted_internal BOOLEAN := current_setting('app.trusted_definer_call', TRUE) = 'true';
 BEGIN
+  IF target_user_id IS NULL THEN
+    RAISE EXCEPTION 'target_user_id is required';
+  END IF;
+
+  IF v_role IS DISTINCT FROM 'service_role' AND NOT v_trusted_internal THEN
+    RAISE EXCEPTION 'Forbidden: apply_super_admin_privileges requires service role';
+  END IF;
+
+  PERFORM set_config('app.bypass_profile_guard', 'true', TRUE);
+
   UPDATE public.profiles
   SET
     is_super_admin = TRUE,
@@ -26,21 +39,15 @@ BEGIN
     full_name = COALESCE(NULLIF(btrim(full_name), ''), 'Super Admin'),
     updated_at = NOW()
   WHERE id = target_user_id;
+
+  PERFORM set_config('app.bypass_profile_guard', 'false', TRUE);
 END;
 $$;
 
+REVOKE EXECUTE ON FUNCTION public.apply_super_admin_privileges(UUID) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.apply_super_admin_privileges(UUID) FROM anon;
+REVOKE EXECUTE ON FUNCTION public.apply_super_admin_privileges(UUID) FROM authenticated;
 GRANT EXECUTE ON FUNCTION public.apply_super_admin_privileges(UUID) TO service_role;
 
-DO $$
-DECLARE
-  admin_user_id UUID;
-BEGIN
-  SELECT id INTO admin_user_id
-  FROM auth.users
-  WHERE lower(email) = 'kamharida007@gmail.com'
-  LIMIT 1;
-
-  IF admin_user_id IS NOT NULL THEN
-    PERFORM public.apply_super_admin_privileges(admin_user_id);
-  END IF;
-END $$;
+-- Promote an existing user by UUID (replace before running):
+-- SELECT public.apply_super_admin_privileges('00000000-0000-0000-0000-000000000000'::uuid);

@@ -1,8 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Alert, Linking, Platform } from 'react-native';
 import { router } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import * as Notifications from 'expo-notifications';
+import { pushApi } from '@/features/notifications/api/push-api';
 import { authApi } from '@/features/auth/api/auth-api';
 import { useAuthStore, useAppStore } from '@/core/stores';
 import {
@@ -34,6 +35,9 @@ export function usePermissionsOnboarding() {
       if (id === 'notifications') {
         const { status } = await Notifications.requestPermissionsAsync();
         setStatus('notifications', status === 'granted' ? 'granted' : 'denied');
+        if (status === 'granted' && user?.id) {
+          void pushApi.registerPushToken(user.id).catch(() => undefined);
+        }
         if (status === 'denied') {
           Alert.alert(
             'Notifications disabled',
@@ -77,7 +81,7 @@ export function usePermissionsOnboarding() {
     } catch (error) {
       Alert.alert('Permission error', (error as Error).message);
     }
-  }, []);
+  }, [user?.id]);
 
   const skipPermission = (id: PermissionId) => {
     setStatus(id, 'denied');
@@ -92,7 +96,7 @@ export function usePermissionsOnboarding() {
 
     setScreenState('submitting');
     try {
-      const profile = await authApi.updateProfile(user.id, { onboarding_completed: true });
+      const profile = await authApi.completeOnboarding(user.id);
       setProfile(profile);
       useAppStore.getState().setOnboardingComplete(true);
       router.replace('/(app)/(tabs)');
@@ -105,8 +109,16 @@ export function usePermissionsOnboarding() {
     }
   };
 
+  const permissions = useMemo(
+    () =>
+      ONBOARDING_PERMISSIONS.filter(
+        (permission) => permission.id !== 'notifications' || notificationsOptIn
+      ),
+    [notificationsOptIn]
+  );
+
   return {
-    permissions: ONBOARDING_PERMISSIONS,
+    permissions,
     statuses,
     notificationsOptIn,
     requestPermission,

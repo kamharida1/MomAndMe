@@ -1,14 +1,21 @@
 import { Platform } from 'react-native';
 import { env, SUBSCRIPTION_ENTITLEMENTS } from '@/core/config';
 import { shouldGrantPremiumAccess } from '@/core/config/super-admin';
+import { devWarn } from '@/core/lib/dev-log';
 import { isExpoGo } from '@/core/lib/runtime';
 import { useAuthStore, useSubscriptionStore } from '@/core/stores';
+import {
+  canAccessPremiumContent,
+  isPremiumContentLocked,
+} from '@/features/subscription/lib/premium-access';
 
 type CustomerInfo = import('react-native-purchases').CustomerInfo;
 
+let revenueCatConfigured = false;
+
 export async function initializeRevenueCat(userId?: string) {
   if (isExpoGo) {
-    console.warn('[RevenueCat] Subscriptions are unavailable in Expo Go');
+    devWarn('[RevenueCat] Subscriptions are unavailable in Expo Go');
     useSubscriptionStore.getState().setLoading(false);
     return;
   }
@@ -24,15 +31,47 @@ export async function initializeRevenueCat(userId?: string) {
     Platform.OS === 'ios' ? env.revenueCatIosKey : env.revenueCatAndroidKey;
 
   if (!apiKey) {
-    console.warn('[RevenueCat] API key not configured');
+    devWarn('[RevenueCat] API key not configured');
+    useSubscriptionStore.getState().setLoading(false);
     return;
   }
 
-  Purchases.configure({ apiKey, appUserID: userId });
-
-  if (userId) {
+  if (!revenueCatConfigured) {
+    Purchases.configure({ apiKey, appUserID: userId });
+    revenueCatConfigured = true;
+  } else if (userId) {
     await Purchases.logIn(userId);
   }
+}
+
+export async function logoutRevenueCat() {
+  if (isExpoGo || !revenueCatConfigured) return;
+
+  try {
+    const Purchases = (await import('react-native-purchases')).default;
+    await Purchases.logOut();
+    revenueCatConfigured = false;
+  } catch (error) {
+    devWarn('[RevenueCat] Logout failed', error);
+  }
+}
+
+export async function addRevenueCatCustomerInfoListener(): Promise<() => void> {
+  if (isExpoGo) return () => undefined;
+
+  const Purchases = (await import('react-native-purchases')).default;
+  const listener = (info: CustomerInfo) => {
+    syncSubscriptionFromCustomerInfo(info);
+  };
+
+  Purchases.addCustomerInfoUpdateListener(listener);
+
+  return () => {
+    const purchases = Purchases as typeof Purchases & {
+      removeCustomerInfoUpdateListener?: (listener: (info: CustomerInfo) => void) => void;
+    };
+    purchases.removeCustomerInfoUpdateListener?.(listener);
+  };
 }
 
 export function syncSubscriptionFromCustomerInfo(info: CustomerInfo) {
@@ -50,7 +89,21 @@ export function syncSubscriptionFromCustomerInfo(info: CustomerInfo) {
     expirationDate,
   });
 
-  return { isPremium, tier, expirationDate };
+  const profile = useAuthStore.getState().profile;
+  if (shouldGrantPremiumAccess(profile)) {
+    useSubscriptionStore.getState().setSubscription({
+      isPremium: true,
+      tier: profile?.subscription_tier === 'family' ? 'family' : 'premium',
+      expirationDate: null,
+    });
+  }
+
+  const resolved = useSubscriptionStore.getState();
+  return {
+    isPremium: resolved.isPremium,
+    tier: resolved.tier,
+    expirationDate: resolved.expirationDate,
+  };
 }
 
 const expoGoSubscriptionApi = {
@@ -143,6 +196,9 @@ export function usePremiumGate() {
     isPremium,
     tier,
     isLoading,
-    canAccess: (requiresPremium: boolean) => !requiresPremium || isPremium,
+    canAccess: (requiresPremium: boolean) =>
+      canAccessPremiumContent(requiresPremium, isLoading, isPremium),
+    isLocked: (requiresPremium: boolean) =>
+      isPremiumContentLocked(requiresPremium, isLoading, isPremium),
   };
 }

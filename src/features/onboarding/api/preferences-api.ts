@@ -7,6 +7,7 @@ export const preferencesApi = {
     setOnboardingGoals(goals);
     setNotificationsOptIn(notificationsOptIn);
 
+    await authApi.saveUserPreferences(userId, { goals, notificationsOptIn });
     await authApi.updateProfile(userId, {
       locale: 'en',
     });
